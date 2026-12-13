@@ -2294,6 +2294,10 @@
             "named": true
           },
           {
+            "type": "type_pack",
+            "named": true
+          },
+          {
             "type": "type_reference",
             "named": true
           },
@@ -2734,6 +2738,10 @@
           },
           {
             "type": "table_type",
+            "named": true
+          },
+          {
+            "type": "type_pack",
             "named": true
           },
           {
@@ -3486,6 +3494,10 @@
           },
           {
             "type": "table_type",
+            "named": true
+          },
+          {
+            "type": "type_pack",
             "named": true
           },
           {

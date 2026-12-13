@@ -3,6 +3,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
+#include <string.h>
 
 enum TokenType {
     BLOCK_COMMENT_START,
@@ -16,7 +17,13 @@ enum TokenType {
     LONG_STRING,
     INTERPOLATION_OPEN,
     DECIMAL_ESCAPE,
+    CALL_PARENTHESIS,
+    TYPE_CLOSE,
+    AMBIGUOUS_PARENTHESIS,
+    ATTRIBUTE_NAME,
 };
+
+static const char *const ATTRIBUTE_NAMES[] = {"checked", "deprecated", "native", "noinline"};
 
 typedef struct {
     uint32_t delimiter_depth;
@@ -39,6 +46,42 @@ static bool consume(TSLexer *lexer, int32_t character) {
     advance(lexer);
 
     return true;
+}
+
+static bool is_identifier_character(int32_t character, bool first) {
+    return (character >= 'a' && character <= 'z') || (character >= 'A' && character <= 'Z') || character == '_' ||
+           (!first && character >= '0' && character <= '9');
+}
+
+static bool scan_attribute_name(TSLexer *lexer) {
+    char name[16];
+    size_t length = 0;
+
+    if (!is_identifier_character(lexer->lookahead, true)) {
+        return false;
+    }
+
+    while (is_identifier_character(lexer->lookahead, false)) {
+        if (length == sizeof name - 1) {
+            return false;
+        }
+
+        name[length++] = (char)lexer->lookahead;
+        advance(lexer);
+    }
+
+    name[length] = '\0';
+
+    for (size_t index = 0; index < sizeof ATTRIBUTE_NAMES / sizeof ATTRIBUTE_NAMES[0]; index++) {
+        if (strcmp(name, ATTRIBUTE_NAMES[index]) == 0) {
+            lexer->mark_end(lexer);
+            lexer->result_symbol = ATTRIBUTE_NAME;
+
+            return true;
+        }
+    }
+
+    return false;
 }
 
 static bool scan_long_bracket(TSLexer *lexer) {
@@ -286,13 +329,19 @@ bool tree_sitter_luau_external_scanner_scan(void *payload, TSLexer *lexer, const
         return false;
     }
 
+    if (valid_symbols[ATTRIBUTE_NAME]) {
+        return scan_attribute_name(lexer);
+    }
+
     bool continuation = valid_symbols[LINE_COMMENT_PREFIX];
     bool standalone = continuation || lexer->get_column(lexer) == 0;
+    bool newline = false;
 
     while (lexer->lookahead == ' ' || lexer->lookahead == '\t' || lexer->lookahead == '\v' ||
            lexer->lookahead == '\f' || lexer->lookahead == '\r' || lexer->lookahead == '\n') {
         if (lexer->lookahead == '\r' || lexer->lookahead == '\n') {
             standalone = true;
+            newline = true;
         }
 
         if (continuation) {
@@ -310,6 +359,30 @@ bool tree_sitter_luau_external_scanner_scan(void *payload, TSLexer *lexer, const
         if (continuation) {
             lexer->result_symbol = LINE_COMMENT_PREFIX;
         }
+
+        return true;
+    }
+
+    // Luau rejects a call whose argument list starts on a later line as ambiguous, so no grammar rule accepts the
+    // token produced for that case.
+    if (!continuation && lexer->lookahead == '(' && valid_symbols[CALL_PARENTHESIS]) {
+        advance(lexer);
+        lexer->mark_end(lexer);
+        lexer->result_symbol = newline ? AMBIGUOUS_PARENTHESIS : CALL_PARENTHESIS;
+
+        return true;
+    }
+
+    // Luau lexes `>=` as one token, so a type list cannot close directly before `=`.
+    if (!continuation && lexer->lookahead == '>' && valid_symbols[TYPE_CLOSE]) {
+        advance(lexer);
+
+        if (lexer->lookahead == '=') {
+            return false;
+        }
+
+        lexer->mark_end(lexer);
+        lexer->result_symbol = TYPE_CLOSE;
 
         return true;
     }

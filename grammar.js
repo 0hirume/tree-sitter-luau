@@ -100,6 +100,10 @@ module.exports = grammar({
     $.long_string,
     $._interpolation_open,
     $.decimal_escape,
+    $._call_parenthesis,
+    $._type_close,
+    $._ambiguous_parenthesis,
+    $._attribute_name,
   ],
 
   reserved: {
@@ -113,27 +117,29 @@ module.exports = grammar({
   conflicts: ($) => [
     [$.typeof_type, $._identifier],
     [$.access_qualifier, $._identifier],
-    [$.expression_statement, $._prefix_expression],
     [$.function_type_parameter, $.parenthesized_type],
     [$.function_type_parameter, $.type_list],
     [$._packed_function_type_parameters, $.function_type_parameters, $.type_list],
     [$.parenthesized_type, $.function_type_parameter, $.type_list],
+    [$.function_type_parameter, $._tail_type_list, $.type_list],
+    [$._tail_type_list, $.type_list],
     [$.string_type, $.property_type],
     [$.string_type, $.extern_property],
   ],
 
   rules: {
-    source_file: ($) => optional($._block),
+    source_file: ($) => optional(statements($, choice($._statement, $._export_statement))),
 
     block: ($) => $._block,
 
-    _block: ($) =>
+    _block: ($) => statements($, $._statement),
+
+    _export_statement: ($) =>
       choice(
-        seq(
-          repeat1(seq($._statement, optional(";"))),
-          optional(seq($._last_statement, optional(";"))),
-        ),
-        seq($._last_statement, optional(";")),
+        alias($._exported_local_declaration, $.local_declaration),
+        alias($._exported_const_declaration, $.const_declaration),
+        alias($._exported_function_declaration, $.function_declaration),
+        alias($._exported_class_declaration, $.class_declaration),
       ),
 
     _last_statement: ($) => choice($.return_statement, $.break_statement, $.continue_statement),
@@ -162,22 +168,22 @@ module.exports = grammar({
         $.generic_for_statement,
       ),
 
-    local_declaration: ($) =>
+    local_declaration: ($) => seq("local", $._local_bindings),
+
+    _exported_local_declaration: ($) => seq("export", "local", $._local_bindings),
+
+    _local_bindings: ($) =>
       seq(
-        optional("export"),
-        "local",
         field("bindings", $.binding_list),
         optional(seq("=", field("values", $.expression_list))),
       ),
 
-    const_declaration: ($) =>
-      seq(
-        optional("export"),
-        "const",
-        field("bindings", $.binding_list),
-        "=",
-        field("values", $.expression_list),
-      ),
+    const_declaration: ($) => seq("const", $._constant_bindings),
+
+    _exported_const_declaration: ($) => seq("export", "const", $._constant_bindings),
+
+    _constant_bindings: ($) =>
+      seq(field("bindings", $.binding_list), "=", field("values", $.expression_list)),
 
     binding_list: ($) => commaSep1($.binding),
 
@@ -202,11 +208,21 @@ module.exports = grammar({
     function_declaration: ($) =>
       seq(
         optional(field("attributes", $.attributes)),
-        optional("export"),
         "function",
         field("name", $.function_name),
         $.function_body,
       ),
+
+    _exported_function_declaration: ($) =>
+      seq(
+        optional(field("attributes", $.attributes)),
+        "export",
+        "function",
+        field("name", alias($._exported_function_name, $.function_name)),
+        $.function_body,
+      ),
+
+    _exported_function_name: ($) => field("name", $._identifier),
 
     local_function_declaration: ($) =>
       seq(
@@ -227,11 +243,15 @@ module.exports = grammar({
       ),
 
     class_declaration: ($) =>
+      prec(1, seq(optional(choice("local", "const")), optional("open"), $._class_definition)),
+
+    _exported_class_declaration: ($) =>
+      prec(1, seq("export", optional("open"), $._class_definition)),
+
+    _class_definition: ($) =>
       prec(
         1,
         seq(
-          optional(choice("export", "local", "const")),
-          optional("open"),
           "class",
           field("name", $._identifier),
           optional(seq("extends", field("superclass", $.class_reference))),
@@ -261,7 +281,7 @@ module.exports = grammar({
         optional(choice("public", "private")),
         "function",
         field("name", $._identifier),
-        $.function_body,
+        alias($._method_body, $.function_body),
       ),
 
     function_name: ($) =>
@@ -271,27 +291,29 @@ module.exports = grammar({
         optional(seq(":", field("method", $._identifier))),
       ),
 
-    function_body: ($) =>
-      seq(
-        optional(field("generics", $.generic_parameter_list)),
-        field("parameters", $.parameter_list),
-        optional(seq(":", field("return_type", $._return_type))),
-        optional(field("body", $.block)),
-        "end",
-      ),
+    function_body: ($) => functionBody($, $.parameter_list),
+
+    _method_body: ($) => functionBody($, alias($._method_parameter_list, $.parameter_list)),
 
     parameter_list: ($) =>
+      seq("(", optional(parameterTail($.parameter, $.variadic_parameter)), ")"),
+
+    _method_parameter_list: ($) =>
       seq(
         "(",
         optional(
           choice(
-            commaSep1($.parameter),
-            seq(commaSep1($.parameter), ",", $.variadic_parameter),
-            $.variadic_parameter,
+            seq(
+              alias($._self_parameter, $.parameter),
+              optional(seq(",", parameterTail($.parameter, $.variadic_parameter))),
+            ),
+            parameterTail($.parameter, $.variadic_parameter),
           ),
         ),
         ")",
       ),
+
+    _self_parameter: ($) => field("name", alias("self", $.identifier)),
 
     parameter: ($) => seq(field("name", $._identifier), optional(seq(":", field("type", $._type)))),
 
@@ -506,7 +528,7 @@ module.exports = grammar({
 
     arguments: ($) =>
       choice(
-        seq("(", optional($.expression_list), ")"),
+        seq(alias($._call_parenthesis, "("), optional($.expression_list), ")"),
         $.table_constructor,
         alias($._string_literal, $.string),
       ),
@@ -645,7 +667,7 @@ module.exports = grammar({
           seq(commaSep1(requiredPack), optional(seq(",", commaSep1(defaultPack)))),
           commaSep1(defaultPack),
         ),
-        ">",
+        alias($._type_close, ">"),
       );
     },
 
@@ -666,7 +688,7 @@ module.exports = grammar({
           seq(commaSep1($.generic_type), optional(seq(",", commaSep1($.generic_type_pack)))),
           commaSep1($.generic_type_pack),
         ),
-        ">",
+        alias($._type_close, ">"),
       ),
 
     generic_type: ($) => field("name", $._identifier),
@@ -694,7 +716,9 @@ module.exports = grammar({
         seq(
           optional(seq(field("module", $._identifier), ".")),
           field("name", $._identifier),
-          optional(seq("<", optional(field("arguments", $.type_argument_list)), ">")),
+          optional(
+            seq("<", optional(field("arguments", $.type_argument_list)), alias($._type_close, ">")),
+          ),
         ),
       ),
 
@@ -749,7 +773,56 @@ module.exports = grammar({
       seq(optional(seq(field("name", $._identifier), ":")), field("type", $._type)),
 
     _return_type: ($) =>
-      choice(alias($._packed_function_type, $.function_type), $._type, $._type_pack),
+      choice(
+        alias($._packed_function_type, $.function_type),
+        $._type,
+        $._type_pack,
+        alias($._tail_type_pack, $.type_pack),
+        alias($._suffixed_pack_optional, $.optional_type),
+        alias($._suffixed_pack_union, $.union_type),
+        alias($._suffixed_pack_intersection, $.intersection_type),
+      ),
+
+    // Luau applies a return type suffix to a pack of one type and a tail.
+    _tail_type_pack: ($) => seq("(", alias($._tail_type_list, $.type_list), ")"),
+
+    _tail_type_list: ($) => prec.dynamic(1, seq($._type, ",", prec(1, $._variadic_type_pack))),
+
+    _suffixed_pack_optional: ($) =>
+      prec.left(PREC.TYPE_OPTIONAL, seq(field("type", alias($._tail_type_pack, $.type_pack)), "?")),
+
+    _suffixed_pack_union: ($) =>
+      prec.left(
+        PREC.TYPE_UNION,
+        seq(
+          field(
+            "left",
+            choice(
+              alias($._tail_type_pack, $.type_pack),
+              alias($._suffixed_pack_optional, $.optional_type),
+              alias($._suffixed_pack_union, $.union_type),
+            ),
+          ),
+          "|",
+          field("right", $._union_operand),
+        ),
+      ),
+
+    _suffixed_pack_intersection: ($) =>
+      prec.left(
+        PREC.TYPE_INTERSECTION,
+        seq(
+          field(
+            "left",
+            choice(
+              alias($._tail_type_pack, $.type_pack),
+              alias($._suffixed_pack_intersection, $.intersection_type),
+            ),
+          ),
+          "&",
+          field("right", $._type_atom),
+        ),
+      ),
 
     _type_pack: ($) => choice($.type_pack, $.variadic_type_pack, $.generic_type_pack),
 
@@ -878,10 +951,11 @@ module.exports = grammar({
         optional(seq("extends", field("supertype", $._identifier))),
         "with",
         repeat(field("member", $._extern_member)),
+        optional(seq(field("member", $.extern_indexer), repeat(field("member", $._extern_member)))),
         "end",
       ),
 
-    _extern_member: ($) => choice($.extern_property, $.extern_indexer, $.extern_method),
+    _extern_member: ($) => choice($.extern_property, $.extern_method),
 
     extern_property: ($) =>
       prec.dynamic(
@@ -910,20 +984,70 @@ module.exports = grammar({
         "function",
         field("name", $._identifier),
         optional(field("generics", $.generic_parameter_list)),
-        field("parameters", $.parameter_list),
+        field("parameters", alias($._extern_parameter_list, $.parameter_list)),
         optional(seq(":", field("return_type", $._return_type))),
+      ),
+
+    _extern_parameter_list: ($) =>
+      seq(
+        "(",
+        alias($._self_parameter, $.parameter),
+        optional(
+          seq(
+            ",",
+            parameterTail(
+              alias($.declare_parameter, $.parameter),
+              alias($.declare_variadic_parameter, $.variadic_parameter),
+            ),
+          ),
+        ),
+        ")",
       ),
 
     attributes: ($) => repeat1($.attribute),
 
     attribute: ($) =>
       choice(
-        seq("@", field("name", alias(token.immediate(/[A-Za-z_][A-Za-z0-9_]*/), $.identifier))),
+        seq("@", field("name", alias($._attribute_name, $.identifier))),
         seq("@[", commaSep1($.parameterized_attribute), "]"),
       ),
 
     parameterized_attribute: ($) =>
-      seq(field("name", $._identifier), optional(field("arguments", $.attribute_argument))),
+      choice(
+        seq(
+          field("name", alias(choice("checked", "native", "noinline"), $.identifier)),
+          optional(field("arguments", $.attribute_argument)),
+        ),
+        seq(
+          field("name", alias("deprecated", $.identifier)),
+          optional(field("arguments", alias($._deprecated_argument, $.attribute_argument))),
+        ),
+      ),
+
+    _deprecated_argument: ($) =>
+      choice(
+        alias($._deprecated_table, $.literal_table),
+        seq("(", optional(alias($._deprecated_table, $.literal_table)), ")"),
+      ),
+
+    _deprecated_table: ($) =>
+      seq(
+        "{",
+        optional(
+          seq(
+            sep1(alias($._deprecated_field, $.literal_field), choice(",", ";")),
+            optional(choice(",", ";")),
+          ),
+        ),
+        "}",
+      ),
+
+    _deprecated_field: ($) =>
+      seq(
+        field("key", alias(choice("use", "reason"), $.identifier)),
+        "=",
+        field("value", $._string_literal),
+      ),
 
     attribute_argument: ($) =>
       choice($._string_literal, $.literal_table, seq("(", optional(commaSep1($._literal)), ")")),
@@ -970,6 +1094,27 @@ module.exports = grammar({
       ),
   },
 });
+
+function statements($, statement) {
+  return choice(
+    seq(repeat1(seq(statement, optional(";"))), optional(seq($._last_statement, optional(";")))),
+    seq($._last_statement, optional(";")),
+  );
+}
+
+function functionBody($, parameters) {
+  return seq(
+    optional(field("generics", $.generic_parameter_list)),
+    field("parameters", parameters),
+    optional(seq(":", field("return_type", $._return_type))),
+    optional(field("body", $.block)),
+    "end",
+  );
+}
+
+function parameterTail(parameter, variadic) {
+  return choice(commaSep1(parameter), seq(commaSep1(parameter), ",", variadic), variadic);
+}
 
 function commaSep1(rule) {
   return sep1(rule, ",");
