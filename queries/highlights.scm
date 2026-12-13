@@ -581,7 +581,9 @@
     "readf32" "readf64" "writei8"
     "writeu8" "writei16" "writeu16"
     "writei32" "writeu32" "writef32"
-    "writef64" "readstring" "writestring")
+    "writef64" "readstring" "writestring"
+    "readvectorf32x2" "readvectorf32x3" "writevectorf32x2"
+    "writevectorf32x3")
   (#is-not? local))
 
 ((field_expression
