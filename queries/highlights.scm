@@ -468,9 +468,9 @@
   field: (identifier) @function.builtin)
   (#eq? @variable.builtin "coroutine")
   (#any-of? @function.builtin
-    "close" "create" "isyieldable"
-    "resume" "running" "status"
-    "wrap" "yield")
+    "close" "create" "finally"
+    "isyieldable" "resume" "running"
+    "status" "wrap" "yield")
   (#is-not? local))
 
 ((field_expression
@@ -494,8 +494,9 @@
     "deg" "exp" "floor"
     "fmod" "frexp" "isfinite"
     "isinf" "isnan" "ldexp"
-    "log" "log10" "max"
-    "min" "modf" "noise"
+    "lerp" "log" "log10"
+    "map" "max" "min"
+    "modf" "noise"
     "pow" "rad" "random"
     "randomseed" "round" "sign"
     "sin" "sinh" "sqrt"
@@ -506,7 +507,10 @@
   table: (identifier) @variable.builtin
   field: (identifier) @constant.builtin)
   (#eq? @variable.builtin "math")
-  (#any-of? @constant.builtin "huge" "pi")
+  (#any-of? @constant.builtin
+    "e" "huge" "nan"
+    "phi" "pi" "sqrt2"
+    "tau")
   (#is-not? local))
 
 ((field_expression
@@ -576,6 +580,7 @@
   (#any-of? @function.builtin
     "create" "fromstring" "tostring"
     "len" "copy" "fill"
+    "readbits" "writebits"
     "readi8" "readu8" "readi16"
     "readu16" "readi32" "readu32"
     "readf32" "readf64" "writei8"
@@ -595,7 +600,7 @@
     "cross" "dot" "angle"
     "floor" "ceil" "abs"
     "sign" "clamp" "max"
-    "min")
+    "min" "lerp")
   (#is-not? local))
 
 ((field_expression
