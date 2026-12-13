@@ -34,7 +34,7 @@ jobs:
           tree-sitter generate --js-runtime native --abi 15
           tree-sitter test
 
-          nu scripts/upstream.nu
+          nu scripts/oracle.nu
           nu scripts/queries.nu check
 
           oxlint -D correctness -D suspicious -D perf -A no-underscore-dangle --deny-warnings grammar.js
