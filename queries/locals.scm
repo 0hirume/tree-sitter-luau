@@ -37,7 +37,13 @@
 
 (local_function_declaration name: (identifier) @local.definition @local.definition.function)
 (const_function_declaration name: (identifier) @local.definition @local.definition.function)
-(class_declaration name: (identifier) @local.definition @local.definition.type)
+(class_declaration
+  ["local" "const" "export"]
+  name: (identifier) @local.definition @local.definition.type)
+(class_declaration
+  .
+  ["open" "class"]
+  name: (identifier) @local.reference)
 
 (expression_list (identifier) @local.reference)
 (assignment_target_list (identifier) @local.reference)
