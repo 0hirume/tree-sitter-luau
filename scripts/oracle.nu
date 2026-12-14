@@ -7,6 +7,7 @@ const REFERENCE: string = $ROOT | path join test oracle reference
 const SOURCES: string = $REFERENCE | path join sources
 const LIMIT: int = 200
 const IDENTIFIER: string = '\(identifier \[(?<row>\d+), (?<column>\d+)\] - \[(?<end_row>\d+), (?<end_column>\d+)\]\)'
+const FIELD: string = '^(?<tag>input|mutation|rejected|name|token name) (?<value>.*)$'
 
 const CONTEXT_SENSITIVE_CHECKS: list<string> = [
     "Cannot duplicate attribute '"
@@ -25,20 +26,21 @@ const CONTEXT_SENSITIVE_CHECKS: list<string> = [
     "Variable '.+' is constant and may not be reassigned"
 ]
 
-def fields [tag: string]: list<string> -> list<string> {
-    where ($it | str starts-with $"($tag) ") | str replace $"($tag) " ""
+def fields [tag: string]: record -> list<string> {
+    get --optional $tag | get --optional value | default []
 }
 
 def entry []: string -> record {
     let rows: list<string> = $in | lines
-    let names: list<string> = $rows | fields name
-    let tokens: list<string> = $rows | fields "token name"
+    let tagged: record = $rows | parse --regex $FIELD | group-by tag
+    let names: list<string> = $tagged | fields name
+    let tokens: list<string> = $tagged | fields "token name"
 
     {
-        name: ($rows | fields input | first)
-        mutation: ($rows | fields mutation)
+        name: ($tagged | fields input | first)
+        mutation: ($tagged | fields mutation)
         accepted: ("accepted" in $rows)
-        rejection: ($rows | fields rejected | str join)
+        rejection: ($tagged | fields rejected | str join)
         identifiers: ($tokens | where $it in $names)
         keywords: ($tokens | where $it not-in $names)
     }
@@ -139,10 +141,7 @@ def identifiers []: list<record> -> list<string> {
         | parse-trees
         | split row "(source_file "
         | skip 1
-        | each {
-            parse --regex $IDENTIFIER
-            | each {|found| $"($found.row):($found.column) ($found.end_row):($found.end_column)" }
-        }
+        | each { parse --regex $IDENTIFIER | format pattern "{row}:{column} {end_row}:{end_column}" }
     )
 
     assert (($trees | length) == ($checked | length)) "tree-sitter skipped oracle inputs"
