@@ -340,15 +340,12 @@ bool tree_sitter_luau_external_scanner_scan(void *payload, TSLexer *lexer, const
     }
 
     bool continuation = valid_symbols[LINE_COMMENT_PREFIX];
-    bool standalone = continuation || lexer->get_column(lexer) == 0;
     bool newline = false;
+    uint32_t whitespace_length = 0;
 
-    while (lexer->lookahead == ' ' || lexer->lookahead == '\t' || lexer->lookahead == '\v' ||
-           lexer->lookahead == '\f' || lexer->lookahead == '\r' || lexer->lookahead == '\n') {
-        if (lexer->lookahead == '\r' || lexer->lookahead == '\n') {
-            standalone = true;
-            newline = true;
-        }
+    while (is_space(lexer->lookahead)) {
+        newline = newline || is_newline(lexer->lookahead);
+        whitespace_length++;
 
         if (continuation) {
             advance(lexer);
@@ -358,6 +355,8 @@ bool tree_sitter_luau_external_scanner_scan(void *payload, TSLexer *lexer, const
     }
 
     if (lexer->lookahead == '-' && (valid_symbols[LINE_COMMENT_START] || continuation)) {
+        bool standalone = continuation || newline || lexer->get_column(lexer) == whitespace_length;
+
         if (!scan_comment_start(scanner, lexer, standalone)) {
             return false;
         }
