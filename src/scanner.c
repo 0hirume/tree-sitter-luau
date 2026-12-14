@@ -48,6 +48,42 @@ static bool consume(TSLexer *lexer, int32_t character) {
     return true;
 }
 
+static bool is_newline(int32_t character) {
+    return character == '\r' || character == '\n';
+}
+
+static bool is_space(int32_t character) {
+    return character == ' ' || character == '\t' || character == '\v' || character == '\f' || is_newline(character);
+}
+
+static bool consume_opening_bracket(TSLexer *lexer, uint32_t *delimiter_depth) {
+    if (!consume(lexer, '[')) {
+        return false;
+    }
+
+    *delimiter_depth = 0;
+
+    while (consume(lexer, '=')) {
+        (*delimiter_depth)++;
+    }
+
+    return consume(lexer, '[');
+}
+
+static bool consume_closing_bracket(TSLexer *lexer, uint32_t delimiter_depth) {
+    if (!consume(lexer, ']')) {
+        return false;
+    }
+
+    uint32_t closing_depth = 0;
+
+    while (consume(lexer, '=')) {
+        closing_depth++;
+    }
+
+    return closing_depth == delimiter_depth && consume(lexer, ']');
+}
+
 static bool is_identifier_character(int32_t character, bool first) {
     return (character >= 'a' && character <= 'z') || (character >= 'A' && character <= 'Z') || character == '_' ||
            (!first && character >= '0' && character <= '9');
@@ -85,33 +121,19 @@ static bool scan_attribute_name(TSLexer *lexer) {
 }
 
 static bool scan_long_bracket(TSLexer *lexer) {
-    if (!consume(lexer, '[')) {
-        return false;
-    }
+    uint32_t delimiter_depth;
 
-    unsigned delimiter_depth = 0;
-
-    while (consume(lexer, '=')) {
-        delimiter_depth++;
-    }
-
-    if (!consume(lexer, '[')) {
+    if (!consume_opening_bracket(lexer, &delimiter_depth)) {
         return false;
     }
 
     while (!lexer->eof(lexer)) {
-        if (!consume(lexer, ']')) {
+        if (lexer->lookahead != ']') {
             advance(lexer);
             continue;
         }
 
-        unsigned closing_depth = 0;
-
-        while (consume(lexer, '=')) {
-            closing_depth++;
-        }
-
-        if (closing_depth == delimiter_depth && consume(lexer, ']')) {
+        if (consume_closing_bracket(lexer, delimiter_depth)) {
             lexer->mark_end(lexer);
 
             return true;
@@ -130,14 +152,10 @@ static bool scan_comment_start(Scanner *scanner, TSLexer *lexer, bool standalone
 
     lexer->mark_end(lexer);
 
-    if (consume(lexer, '[')) {
-        uint32_t delimiter_depth = 0;
+    if (lexer->lookahead == '[') {
+        uint32_t delimiter_depth;
 
-        while (consume(lexer, '=')) {
-            delimiter_depth++;
-        }
-
-        if (consume(lexer, '[')) {
+        if (consume_opening_bracket(lexer, &delimiter_depth)) {
             scanner->delimiter_depth = delimiter_depth;
             lexer->mark_end(lexer);
             lexer->result_symbol = BLOCK_COMMENT_START;
@@ -166,15 +184,8 @@ static bool scan_block_comment(Scanner *scanner, TSLexer *lexer, const bool *val
         }
 
         lexer->mark_end(lexer);
-        advance(lexer);
 
-        uint32_t closing_depth = 0;
-
-        while (consume(lexer, '=')) {
-            closing_depth++;
-        }
-
-        if (closing_depth == scanner->delimiter_depth && consume(lexer, ']')) {
+        if (consume_closing_bracket(lexer, scanner->delimiter_depth)) {
             if (content) {
                 lexer->result_symbol = BLOCK_COMMENT_CONTENT;
             } else {
@@ -237,11 +248,10 @@ bool tree_sitter_luau_external_scanner_scan(void *payload, TSLexer *lexer, const
         return scan_block_comment(scanner, lexer, valid_symbols);
     }
 
-    if (valid_symbols[LINE_COMMENT_CONTENT] && lexer->lookahead != '\r' && lexer->lookahead != '\n' &&
-        !lexer->eof(lexer)) {
+    if (valid_symbols[LINE_COMMENT_CONTENT] && !is_newline(lexer->lookahead) && !lexer->eof(lexer)) {
         do {
             advance(lexer);
-        } while (lexer->lookahead != '\r' && lexer->lookahead != '\n' && !lexer->eof(lexer));
+        } while (!is_newline(lexer->lookahead) && !lexer->eof(lexer));
 
         lexer->mark_end(lexer);
         lexer->result_symbol = LINE_COMMENT_CONTENT;
@@ -253,13 +263,12 @@ bool tree_sitter_luau_external_scanner_scan(void *payload, TSLexer *lexer, const
         lexer->mark_end(lexer);
         lexer->result_symbol = LINE_COMMENT_END;
 
-        if (!scanner->standalone || (lexer->lookahead != '\r' && lexer->lookahead != '\n')) {
+        if (!scanner->standalone || !is_newline(lexer->lookahead)) {
             return true;
         }
 
-        while (lexer->lookahead == ' ' || lexer->lookahead == '\t' || lexer->lookahead == '\v' ||
-               lexer->lookahead == '\f' || lexer->lookahead == '\r' || lexer->lookahead == '\n') {
-            bool newline = lexer->lookahead == '\r' || lexer->lookahead == '\n';
+        while (is_space(lexer->lookahead)) {
+            bool newline = is_newline(lexer->lookahead);
             advance(lexer);
 
             if (newline) {
@@ -271,13 +280,10 @@ bool tree_sitter_luau_external_scanner_scan(void *payload, TSLexer *lexer, const
             return true;
         }
 
-        if (consume(lexer, '[')) {
-            while (consume(lexer, '=')) {
-            }
+        uint32_t delimiter_depth;
 
-            if (consume(lexer, '[')) {
-                return true;
-            }
+        if (consume_opening_bracket(lexer, &delimiter_depth)) {
+            return true;
         }
 
         lexer->result_symbol = LINE_COMMENT_CONTINUATION;
