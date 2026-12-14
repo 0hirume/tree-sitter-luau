@@ -533,12 +533,7 @@ module.exports = grammar({
         alias($._string_literal, $.string),
       ),
 
-    table_constructor: ($) =>
-      seq(
-        "{",
-        optional(seq(sep1($.table_field, choice(",", ";")), optional(choice(",", ";")))),
-        "}",
-      ),
+    table_constructor: ($) => table($.table_field),
 
     table_field: ($) =>
       choice(
@@ -757,17 +752,7 @@ module.exports = grammar({
       seq(field("attributes", $.attributes), field("type", $.function_type)),
 
     function_type_parameters: ($) =>
-      seq(
-        "(",
-        optional(
-          choice(
-            commaSep1($.function_type_parameter),
-            seq(commaSep1($.function_type_parameter), ",", $._variadic_type_pack),
-            $._variadic_type_pack,
-          ),
-        ),
-        ")",
-      ),
+      seq("(", optional(parameterTail($.function_type_parameter, $._variadic_type_pack)), ")"),
 
     function_type_parameter: ($) =>
       seq(optional(seq(field("name", $._identifier), ":")), field("type", $._type)),
@@ -855,26 +840,9 @@ module.exports = grammar({
     _table_properties: ($) =>
       seq($.property_type, optional(seq(choice(",", ";"), optional($._table_properties)))),
 
-    property_type: ($) =>
-      prec.dynamic(
-        1,
-        seq(
-          optional(field("access", $.access_qualifier)),
-          field("name", choice($._identifier, seq("[", $._string_literal, "]"))),
-          ":",
-          field("type", $._type),
-        ),
-      ),
+    property_type: ($) => property($),
 
-    indexer_type: ($) =>
-      seq(
-        optional(field("access", $.access_qualifier)),
-        "[",
-        field("key", $._type),
-        "]",
-        ":",
-        field("value", $._type),
-      ),
+    indexer_type: ($) => indexer($),
 
     access_qualifier: () => choice("read", "write"),
 
@@ -925,17 +893,7 @@ module.exports = grammar({
       ),
 
     declare_parameter_list: ($) =>
-      seq(
-        "(",
-        optional(
-          choice(
-            commaSep1($.declare_parameter),
-            seq(commaSep1($.declare_parameter), ",", $.declare_variadic_parameter),
-            $.declare_variadic_parameter,
-          ),
-        ),
-        ")",
-      ),
+      seq("(", optional(parameterTail($.declare_parameter, $.declare_variadic_parameter)), ")"),
 
     declare_parameter: ($) => seq(field("name", $._identifier), ":", field("type", $._type)),
 
@@ -957,26 +915,9 @@ module.exports = grammar({
 
     _extern_member: ($) => choice($.extern_property, $.extern_method),
 
-    extern_property: ($) =>
-      prec.dynamic(
-        1,
-        seq(
-          optional(field("access", $.access_qualifier)),
-          field("name", choice($._identifier, seq("[", $._string_literal, "]"))),
-          ":",
-          field("type", $._type),
-        ),
-      ),
+    extern_property: ($) => property($),
 
-    extern_indexer: ($) =>
-      seq(
-        optional(field("access", $.access_qualifier)),
-        "[",
-        field("key", $._type),
-        "]",
-        ":",
-        field("value", $._type),
-      ),
+    extern_indexer: ($) => indexer($),
 
     extern_method: ($) =>
       seq(
@@ -1030,17 +971,7 @@ module.exports = grammar({
         seq("(", optional(alias($._deprecated_table, $.literal_table)), ")"),
       ),
 
-    _deprecated_table: ($) =>
-      seq(
-        "{",
-        optional(
-          seq(
-            sep1(alias($._deprecated_field, $.literal_field), choice(",", ";")),
-            optional(choice(",", ";")),
-          ),
-        ),
-        "}",
-      ),
+    _deprecated_table: ($) => table(alias($._deprecated_field, $.literal_field)),
 
     _deprecated_field: ($) =>
       seq(
@@ -1054,12 +985,7 @@ module.exports = grammar({
 
     _literal: ($) => choice($.nil, $.boolean, $.number, $._string_literal, $.literal_table),
 
-    literal_table: ($) =>
-      seq(
-        "{",
-        optional(seq(sep1($.literal_field, choice(",", ";")), optional(choice(",", ";")))),
-        "}",
-      ),
+    literal_table: ($) => table($.literal_field),
 
     literal_field: ($) =>
       choice(
@@ -1114,6 +1040,33 @@ function functionBody($, parameters) {
 
 function parameterTail(parameter, variadic) {
   return choice(commaSep1(parameter), seq(commaSep1(parameter), ",", variadic), variadic);
+}
+
+function property($) {
+  return prec.dynamic(
+    1,
+    seq(
+      optional(field("access", $.access_qualifier)),
+      field("name", choice($._identifier, seq("[", $._string_literal, "]"))),
+      ":",
+      field("type", $._type),
+    ),
+  );
+}
+
+function indexer($) {
+  return seq(
+    optional(field("access", $.access_qualifier)),
+    "[",
+    field("key", $._type),
+    "]",
+    ":",
+    field("value", $._type),
+  );
+}
+
+function table(entry) {
+  return seq("{", optional(seq(sep1(entry, choice(",", ";")), optional(choice(",", ";")))), "}");
 }
 
 function commaSep1(rule) {
