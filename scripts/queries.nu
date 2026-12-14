@@ -20,6 +20,10 @@ def query-targets []: nothing -> list<record<path: string, source: string>> {
     ]
 }
 
+def files-in [directory: path, pattern: string]: nothing -> list<string> {
+    glob $"($directory | str replace --all (char --unicode 5c) /)/($pattern)"
+}
+
 def git-value [repository: path, ...arguments: string]: nothing -> string {
     let result: record = git -C $repository ...$arguments | complete
     assert ($result.exit_code == 0) ($result.stderr | str trim)
@@ -123,8 +127,8 @@ def "main update" [
     assert ($class_dir | path exists) $"Creator Docs class directory does not exist: ($class_dir)"
     assert ($datatype_dir | path exists) $"Creator Docs datatype directory does not exist: ($datatype_dir)"
 
-    let class_paths: list<path> = glob $"($class_dir | str replace --all (char --unicode 5c) /)/*.yaml"
-    let datatype_paths: list<path> = glob $"($datatype_dir | str replace --all (char --unicode 5c) /)/*.yaml"
+    let class_paths: list<path> = files-in $class_dir "*.yaml"
+    let datatype_paths: list<path> = files-in $datatype_dir "*.yaml"
 
     let types: list<string> = (
     $class_paths
@@ -177,7 +181,7 @@ def "main update" [
 
     let json: string = $snapshot | to json --indent 2
 
-    $"($json)\n" | save --force ($ROOT | path join spec roblox-types.json)
+    $"($json)\n" | save --force ($directory | path join roblox-types.json)
     cp --force ($checkout | path join $LICENSE) ($directory | path join $LICENSE)
 
     sync
@@ -193,7 +197,7 @@ def "main copy" [
     let variant: string = if $editor == mitos { "helix" } else { $editor }
 
     let source: path = $ROOT | path join queries $variant
-    let queries: list<path> = glob $"($source | str replace --all (char --unicode 5c) /)/*.scm"
+    let queries: list<path> = files-in $source "*.scm"
     let target: path = $runtime | path expand | path join queries luau
 
     mkdir $target
