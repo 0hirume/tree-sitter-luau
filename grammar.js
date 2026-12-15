@@ -112,6 +112,17 @@ module.exports = grammar({
 
   word: ($) => $.identifier,
 
+  inline: ($) => [
+    $._simple_expression,
+    $._prefix_expression,
+    $._assignment_target,
+    $._type_atom,
+    $._type_argument,
+    $._class_member,
+    $._extern_member,
+    $._literal,
+  ],
+
   supertypes: ($) => [$._statement, $._last_statement, $._expression, $._type],
 
   conflicts: ($) => [
