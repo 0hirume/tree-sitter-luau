@@ -1,0 +1,19 @@
+name: publish
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  release:
+    uses: tree-sitter/workflows/.github/workflows/release.yml@dca539e07998ac429e185349d3dd194d2c7418d3 # main
+    permissions:
+      contents: write # create the GitHub release.
+      id-token: write # sign build provenance.
+      attestations: write # publish build provenance.
