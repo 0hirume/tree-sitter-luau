@@ -29,14 +29,14 @@
   (hex_escape)
   (whitespace_escape)
   (simple_escape)
-] @constant.character.escape
+] @string.escape
 
-(number) @constant.numeric
+(number) @number
 
 [
   (boolean)
   (boolean_type)
-] @constant.builtin.boolean
+] @boolean
 
 [
   (nil)
@@ -54,23 +54,23 @@
 [
   (break_statement)
   (continue_statement)
-] @keyword.control
+] @keyword.repeat
 
-"return" @keyword.control.return
+"return" @keyword.return
 
 [
   "if"
   "elseif"
   "else"
   "then"
-] @keyword.control.conditional
+] @keyword.conditional
 
 [
   "while"
   "repeat"
   "until"
   "for"
-] @keyword.control.repeat
+] @keyword.repeat
 
 [
   "do"
@@ -82,7 +82,7 @@
 
 "function" @keyword.function
 
-"type" @keyword.storage.type
+"type" @keyword.type
 
 [
   "in"
@@ -107,7 +107,7 @@
   "private"
   "extends"
   "with"
-] @keyword.storage.modifier
+] @keyword.modifier
 
 [
   "+"
@@ -166,7 +166,7 @@
     "{"
     "}"
   ] @punctuation.special
-  (escape_codepoint) @constant.numeric.integer)
+  (escape_codepoint) @number)
 
 (interpolated_string
   [
@@ -188,7 +188,7 @@
   bindings: (binding_list
     .
     (binding
-      name: (identifier) @namespace) .)
+      name: (identifier) @module) .)
   values: (expression_list
     .
     (method_call_expression
@@ -253,10 +253,10 @@
   function: (identifier) @function)
 
 (field_expression
-  field: (identifier) @variable.other.member)
+  field: (identifier) @variable.member)
 
 (table_field
-  key: (identifier) @variable.other.member)
+  key: (identifier) @variable.member)
 
 (table_field
   key: (identifier) @function.method
@@ -282,13 +282,13 @@
     field: (identifier) @function))
 
 (property_type
-  name: (identifier) @variable.other.member)
+  name: (identifier) @variable.member)
 
 (extern_property
-  name: (identifier) @variable.other.member)
+  name: (identifier) @variable.member)
 
 (class_property
-  name: (identifier) @variable.other.member)
+  name: (identifier) @variable.member)
 
 (type_alias_declaration
   name: (identifier) @type)
@@ -303,28 +303,28 @@
   name: (identifier) @type)
 
 (class_reference
-  module: (identifier) @namespace)
+  module: (identifier) @module)
 
 (class_reference
   name: (identifier) @type)
 
 (type_reference
-  module: (identifier) @namespace)
+  module: (identifier) @module)
 
 (type_reference
   name: (identifier) @type)
 
 (generic_type_definition
-  name: (identifier) @type.parameter)
+  name: (identifier) @type)
 
 (generic_type_pack_definition
-  name: (identifier) @type.parameter)
+  name: (identifier) @type)
 
 (generic_type
-  name: (identifier) @type.parameter)
+  name: (identifier) @type)
 
 (generic_type_pack
-  name: (identifier) @type.parameter)
+  name: (identifier) @type)
 
 ((type_reference
   name: (identifier) @type.builtin)
@@ -636,5 +636,3 @@
 
 ((line_comment) @keyword.directive
   (#match? @keyword.directive "^--!(strict|nonstrict|nocheck|native|nolint( .*)?|optimize [0-2])$"))
-
-(ERROR) @error

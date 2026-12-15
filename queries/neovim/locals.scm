@@ -1,1 +1,136 @@
-../locals.scm
+(source_file) @local.scope
+
+[
+  (block)
+  (function_body)
+  (while_statement)
+  (if_local_clause)
+  (if_local_expression_clause)
+] @local.scope
+
+(binding_list
+  (binding
+    name: (identifier) @local.definition @local.definition.var))
+
+(numeric_for_statement
+  binding: (binding
+    name: (identifier) @local.definition @local.definition.var))
+
+(_
+  binding: (binding
+    name: (identifier) @local.definition @local.definition.var)
+  condition: (_))
+
+((local_declaration
+  bindings: (binding_list
+    .
+    (binding
+      name: (identifier) @local.definition @local.definition.namespace) .)
+  values: (expression_list
+    .
+    (call_expression
+      function: (identifier) @_require) .))
+  (#eq? @_require "require"))
+
+(const_declaration
+  bindings: (binding_list
+    (binding
+      name: (identifier) @local.definition @local.definition.constant)))
+
+(_
+  "const"
+  binding: (binding
+    name: (identifier) @local.definition @local.definition.constant)
+  condition: (_))
+
+(parameter
+  name: (identifier) @local.definition @local.definition.parameter)
+
+(declare_parameter
+  name: (identifier) @local.definition @local.definition.parameter)
+
+(local_function_declaration
+  name: (identifier) @local.definition @local.definition.function)
+
+(const_function_declaration
+  name: (identifier) @local.definition @local.definition.function)
+
+(class_declaration
+  [
+    "local"
+    "const"
+    "export"
+  ]
+  name: (identifier) @local.definition @local.definition.type)
+
+(class_declaration
+  .
+  [
+    "open"
+    "class"
+  ]
+  name: (identifier) @local.reference)
+
+(expression_list
+  (identifier) @local.reference)
+
+(assignment_target_list
+  (identifier) @local.reference)
+
+(parenthesized_expression
+  (identifier) @local.reference)
+
+(interpolated_string
+  (identifier) @local.reference)
+
+(function_name
+  name: (identifier) @local.reference)
+
+(table_field
+  "["
+  key: (identifier) @local.reference)
+
+(ERROR
+  (identifier) @local.reference)
+
+(_
+  condition: (identifier) @local.reference)
+
+(_
+  consequence: (identifier) @local.reference)
+
+(_
+  alternative: (identifier) @local.reference)
+
+(_
+  operand: (identifier) @local.reference)
+
+(_
+  left: (identifier) @local.reference)
+
+(_
+  right: (identifier) @local.reference)
+
+(_
+  value: (identifier) @local.reference)
+
+(_
+  table: (identifier) @local.reference)
+
+(_
+  index: (identifier) @local.reference)
+
+(_
+  function: (identifier) @local.reference)
+
+(_
+  receiver: (identifier) @local.reference)
+
+(_
+  start: (identifier) @local.reference)
+
+(_
+  end: (identifier) @local.reference)
+
+(_
+  step: (identifier) @local.reference)

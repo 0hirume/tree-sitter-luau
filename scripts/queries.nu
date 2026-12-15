@@ -8,6 +8,24 @@ const DATATYPES: string = "content/en-us/reference/engine/datatypes"
 const LICENSE: string = "LICENSE"
 const WIDTH: int = 100
 
+const NEOVIM_CAPTURES: record = {
+    constant.builtin.boolean: boolean
+    constant.character.escape: string.escape
+    constant.numeric: number
+    constant.numeric.integer: number
+    keyword.control: keyword.repeat
+    keyword.control.conditional: keyword.conditional
+    keyword.control.repeat: keyword.repeat
+    keyword.control.return: keyword.return
+    keyword.storage.modifier: keyword.modifier
+    keyword.storage.type: keyword.type
+    local.definition.variable: local.definition.var
+    local.definition.variable.parameter: local.definition.parameter
+    namespace: module
+    type.parameter: type
+    variable.other.member: variable.member
+}
+
 def query-targets []: nothing -> list<record<path: string, source: string>> {
     let path: path = $ROOT | path join queries highlights.scm
     let source: string = expected-query $path
@@ -16,12 +34,24 @@ def query-targets []: nothing -> list<record<path: string, source: string>> {
         {path: $path, source: $source}
         {
             path: ($ROOT | path join queries neovim highlights.scm)
-            source: (
-                $source
-                | str replace --all --regex '\n  \(#is-not\? local\)(\)*)' '$1'
-            )
+            source: ($source | neovim-query)
+        }
+        {
+            path: ($ROOT | path join queries neovim locals.scm)
+            source: (open --raw ($ROOT | path join queries locals.scm) | neovim-query)
         }
     ]
+}
+
+def neovim-query []: string -> string {
+    let query: string = $in | str replace --all --regex '\n  \(#is-not\? local\)(\)*)| @local\.definition-value|\n\n\(ERROR\) @error' '$1'
+
+    $NEOVIM_CAPTURES
+    | transpose helix neovim
+    | reduce --fold $query {|capture, text|
+        let pattern: string = $"@($capture.helix | str replace --all . \.)" + '([\s)])'
+        $text | str replace --all --regex $pattern $"@($capture.neovim)$1"
+      }
 }
 
 def files-in [directory: path, pattern: string]: nothing -> list<string> {
