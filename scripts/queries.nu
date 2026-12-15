@@ -229,10 +229,10 @@ def "main update" [
 }
 
 def "main copy" [
-    editor: string # Query set: helix, mitos, neovim, or zed.
+    editor: string # Query set: helix, mitos, or neovim.
     runtime: path # Editor runtime root containing queries/.
 ]: nothing -> nothing {
-    assert ($editor in [helix mitos neovim zed]) $"Unknown editor: ($editor)"
+    assert ($editor in [helix mitos neovim]) $"Unknown editor: ($editor)"
 
     let variant: string = if $editor == mitos { "helix" } else { $editor }
 

@@ -3,7 +3,6 @@
   "parser_install_directories": ["."],
   "parser_aliases": {
     "helix": "luau",
-    "neovim": "luau",
-    "zed": "luau"
+    "neovim": "luau"
   }
 }
