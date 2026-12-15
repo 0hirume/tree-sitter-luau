@@ -5,14 +5,9 @@
   (if_statement)
   (numeric_for_statement)
   (generic_for_statement)
-  (function_declaration)
-  (local_function_declaration)
-  (const_function_declaration)
-  (function_expression)
-  (type_function_declaration)
+  (function_body)
   (extern_type_declaration)
   (class_declaration)
-  (class_method)
   (table_constructor)
   (table_type)
   (literal_table)
@@ -20,7 +15,20 @@
   (parameter_list)
   (declare_parameter_list)
   (function_type_parameters)
+  (return_statement)
+  (method_call_expression)
+  (index_expression)
 ] @indent.begin
+
+(return_statement
+  (expression_list
+    [
+      (call_expression)
+      (method_call_expression)
+    ])) @indent.dedent
+
+(ERROR
+  "function") @indent.begin
 
 [
   "end"
@@ -31,6 +39,7 @@
 
 [
   "end"
+  "then"
   "until"
   "else"
   "elseif"
@@ -38,3 +47,9 @@
   "]"
   "}"
 ] @indent.branch
+
+[
+  (line_comment)
+  (block_comment)
+  (string)
+] @indent.auto
