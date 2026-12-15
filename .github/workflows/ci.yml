@@ -36,7 +36,9 @@ jobs:
 
           nu scripts/oracle.nu
           nu scripts/queries.nu check
-          ts_query_ls format --check queries
+          tree-sitter build
+          ts_query_ls check --format queries
+          (cd queries/neovim && ts_query_ls check .)
 
           oxlint -D correctness -D suspicious -D perf -A no-underscore-dangle --deny-warnings grammar.js
           oxfmt --check grammar.js
