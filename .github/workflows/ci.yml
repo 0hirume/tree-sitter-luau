@@ -36,6 +36,7 @@ jobs:
 
           nu scripts/oracle.nu
           nu scripts/queries.nu check
+          ts_query_ls format --check queries
 
           oxlint -D correctness -D suspicious -D perf -A no-underscore-dangle --deny-warnings grammar.js
           oxfmt --check grammar.js

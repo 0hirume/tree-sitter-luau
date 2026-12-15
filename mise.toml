@@ -2,5 +2,6 @@
 "aqua:tree-sitter/tree-sitter" = "latest"
 "conda:clang-format" = "latest"
 "conda:clang-tools" = "latest"
+"github:ribru17/ts_query_ls" = "latest"
 "npm:oxfmt" = "latest"
 "npm:oxlint" = "latest"
