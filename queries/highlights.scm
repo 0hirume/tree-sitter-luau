@@ -20,13 +20,12 @@
 ((identifier) @variable.builtin
   (#eq? @variable.builtin "self"))
 
-[
-  (line_comment)
-  (block_comment)
-] @comment
+(line_comment) @comment.line
 
-((line_comment) @comment.documentation
-  (#match? @comment.documentation "^---"))
+(block_comment) @comment.block
+
+((line_comment) @comment.line.documentation
+  (#match? @comment.line.documentation "^---"))
 
 [
   (quoted_string)
@@ -42,7 +41,10 @@
   (simple_escape)
 ] @constant.character.escape
 
-(number) @constant.numeric
+(number) @constant.numeric.integer
+
+((number) @constant.numeric.float
+  (#match? @constant.numeric.float "^[0-9_]*[.]|^[0-9][0-9_]*[eE]"))
 
 [
   (boolean)
@@ -243,13 +245,13 @@
   ] @constructor)
 
 (binding
-  name: (identifier) @variable)
+  name: (identifier) @variable.definition)
 
 (local_declaration
   bindings: (binding_list
     .
     (binding
-      name: (identifier) @namespace) .)
+      name: (identifier) @namespace.definition) .)
   values: (expression_list
     .
     (method_call_expression
@@ -261,54 +263,142 @@
 (const_declaration
   bindings: (binding_list
     (binding
-      name: (identifier) @constant)))
+      name: (identifier) @constant.definition)))
 
 (_
   "const"
   binding: (binding
-    name: (identifier) @constant)
+    name: (identifier) @constant.definition)
   condition: (_))
 
 (parameter
-  name: (identifier) @variable.parameter)
+  name: (identifier) @variable.parameter.definition)
+
+((binding
+  name: (identifier) @comment.unused)
+  (#match? @comment.unused "^_"))
+
+((parameter
+  name: (identifier) @comment.unused)
+  (#match? @comment.unused "^_"))
 
 (declare_parameter
-  name: (identifier) @variable.parameter)
+  name: (identifier) @variable.parameter.declaration)
 
 (function_type_parameter
-  name: (identifier) @variable.parameter)
+  name: (identifier) @variable.parameter.declaration)
 
 (function_declaration
   name: (function_name
     .
-    name: (identifier) @function .))
+    name: (identifier) @function.definition .))
+
+(function_declaration
+  "export"
+  name: (function_name
+    .
+    name: (identifier) @function.public.definition .))
 
 (function_name
   field: (identifier) @variable.other.member)
 
 (function_name
-  field: (identifier) @function .)
+  field: (identifier) @function.definition .)
 
 (function_name
-  method: (identifier) @function.method)
+  method: (identifier) @function.method.definition)
 
 (local_function_declaration
-  name: (identifier) @function)
+  name: (identifier) @function.definition)
 
 (const_function_declaration
-  name: (identifier) @function)
+  name: (identifier) @function.definition)
 
 (type_function_declaration
-  name: (identifier) @type)
+  name: (identifier) @type.definition)
+
+(type_function_declaration
+  "export"
+  name: (identifier) @type.public.definition)
 
 (declare_function
-  name: (identifier) @function)
+  name: (identifier) @function.declaration)
 
 (extern_method
-  name: (identifier) @function.method)
+  name: (identifier) @function.method.declaration)
 
 (class_method
-  name: (identifier) @function.method)
+  name: (identifier) @function.method.definition)
+
+(class_method
+  "public"
+  name: (identifier) @function.method.public.definition)
+
+(class_method
+  "private"
+  name: (identifier) @function.method.private.definition)
+
+((function_declaration
+  attributes: (attributes
+    [
+      (attribute
+        name: (identifier) @_attribute)
+      (attribute
+        (parameterized_attribute
+          name: (identifier) @_attribute))
+    ])
+  name: (function_name
+    (identifier) @function.deprecated.definition .))
+  (#eq? @_attribute "deprecated"))
+
+((function_declaration
+  attributes: (attributes
+    [
+      (attribute
+        name: (identifier) @_attribute)
+      (attribute
+        (parameterized_attribute
+          name: (identifier) @_attribute))
+    ])
+  name: (function_name
+    method: (identifier) @function.method.deprecated.definition))
+  (#eq? @_attribute "deprecated"))
+
+([
+  (local_function_declaration
+    attributes: (attributes
+      [
+        (attribute
+          name: (identifier) @_attribute)
+        (attribute
+          (parameterized_attribute
+            name: (identifier) @_attribute))
+      ])
+    name: (identifier) @function.deprecated.definition)
+  (const_function_declaration
+    attributes: (attributes
+      [
+        (attribute
+          name: (identifier) @_attribute)
+        (attribute
+          (parameterized_attribute
+            name: (identifier) @_attribute))
+      ])
+    name: (identifier) @function.deprecated.definition)
+]
+  (#eq? @_attribute "deprecated"))
+
+((declare_function
+  attributes: (attributes
+    [
+      (attribute
+        name: (identifier) @_attribute)
+      (attribute
+        (parameterized_attribute
+          name: (identifier) @_attribute))
+    ])
+  name: (identifier) @function.deprecated.declaration)
+  (#eq? @_attribute "deprecated"))
 
 (method_call_expression
   method: (identifier) @function.method.call)
@@ -319,18 +409,32 @@
 (field_expression
   field: (identifier) @variable.other.member)
 
-(table_field
-  key: (identifier) @variable.other.member)
+(assignment_target_list
+  [
+    (identifier) @variable.modification
+    (field_expression
+      field: (identifier) @variable.other.member.modification)
+  ])
+
+(compound_assignment_statement
+  left: [
+    (identifier) @variable.modification
+    (field_expression
+      field: (identifier) @variable.other.member.modification)
+  ])
 
 (table_field
-  key: (identifier) @function
+  key: (identifier) @variable.other.member.definition)
+
+(table_field
+  key: (identifier) @function.definition
   value: (function_expression))
 
 (local_declaration
   bindings: (binding_list
     .
     (binding
-      name: (identifier) @function))
+      name: (identifier) @function.definition))
   values: (expression_list
     .
     (function_expression)))
@@ -339,9 +443,9 @@
   left: (assignment_target_list
     .
     [
-      (identifier) @function
+      (identifier) @function.definition
       (field_expression
-        field: (identifier) @function)
+        field: (identifier) @function.definition)
     ])
   right: (expression_list
     .
@@ -376,25 +480,51 @@
     field: (identifier) @function))
 
 (property_type
-  name: (identifier) @variable.other.member)
+  name: (identifier) @variable.other.member.declaration)
 
 (extern_property
-  name: (identifier) @variable.other.member)
+  name: (identifier) @variable.other.member.declaration)
+
+(property_type
+  access: (access_qualifier
+    "read")
+  name: (identifier) @variable.other.member.readonly.declaration)
+
+(extern_property
+  access: (access_qualifier
+    "read")
+  name: (identifier) @variable.other.member.readonly.declaration)
 
 (class_property
-  name: (identifier) @variable.other.member)
+  name: (identifier) @variable.other.member.definition)
+
+(class_property
+  "public"
+  name: (identifier) @variable.other.member.public.definition)
+
+(class_property
+  "private"
+  name: (identifier) @variable.other.member.private.definition)
 
 (type_alias_declaration
-  name: (identifier) @type.definition)
+  name: (identifier) @type.alias.definition)
+
+(type_alias_declaration
+  "export"
+  name: (identifier) @type.alias.public.definition)
 
 (extern_type_declaration
-  name: (identifier) @type)
+  name: (identifier) @type.declaration)
 
 (extern_type_declaration
   supertype: (identifier) @type)
 
 (class_declaration
-  name: (identifier) @type)
+  name: (identifier) @type.class.definition)
+
+(class_declaration
+  "export"
+  name: (identifier) @type.class.public.definition)
 
 (class_reference
   module: (identifier) @namespace)
@@ -409,10 +539,10 @@
   name: (identifier) @type)
 
 (generic_type_definition
-  name: (identifier) @type.parameter)
+  name: (identifier) @type.parameter.definition)
 
 (generic_type_pack_definition
-  name: (identifier) @type.parameter)
+  name: (identifier) @type.parameter.definition)
 
 (generic_type
   name: (identifier) @type.parameter)

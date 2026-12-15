@@ -31,7 +31,7 @@ module.start()
 
 local handlers = {
   run = function() end,
-  -- <- function
+  -- <- function.definition
 }
 
 local part: Part? = Instance.new("Part")
@@ -70,32 +70,32 @@ local output = print
 --             ^^^^^ function.builtin
 
 local print = output
---    ^^^^^ variable
+--    ^^^^^ variable.definition
 
 local dataModel = game
 --                ^^^^ variable.builtin
 
 local game = dataModel
---    ^^^^ variable
+--    ^^^^ variable.definition
 
 do
   local spawn = output
   consume(spawn)
-  --      ^^^^^ variable
+  --      ^^^^^ variable.definition
   spawn()
-  -- <- variable
+  -- <- variable.definition
 end
 
 do
   const spawn = output
   consume(spawn)
-  --      ^^^^^ constant
+  --      ^^^^^ constant.definition
   spawn()
-  -- <- constant
+  -- <- constant.definition
 end
 
 do
   local UDim2 = {}
   UDim2.fromOffset(0, 0)
-  -- <- variable
+  -- <- variable.definition
 end

@@ -31,3 +31,9 @@
   "]"
   "}"
 ] @outdent
+
+[
+  (line_comment)
+  (block_comment)
+  (string)
+] @opaque

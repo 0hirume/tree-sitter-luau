@@ -17,10 +17,9 @@
 ((identifier) @variable.builtin
   (#eq? @variable.builtin "self"))
 
-[
-  (line_comment)
-  (block_comment)
-] @comment
+(line_comment) @comment
+
+(block_comment) @comment
 
 ((line_comment) @comment.documentation
   (#match? @comment.documentation "^---"))
@@ -40,6 +39,9 @@
 ] @string.escape
 
 (number) @number
+
+((number) @number.float
+  (#match? @number.float "^[0-9_]*[.]|^[0-9][0-9_]*[eE]"))
 
 [
   (boolean)
@@ -391,7 +393,7 @@
   supertype: (identifier) @type)
 
 (class_declaration
-  name: (identifier) @type)
+  name: (identifier) @type.definition)
 
 (class_reference
   module: (identifier) @module)

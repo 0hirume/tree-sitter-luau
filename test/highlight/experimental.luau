@@ -22,31 +22,44 @@ export class Child extends package.Base
   end
 end
 
+class Account
+--    ^^^^^^^ type.class.definition
+  private balance: number
+  --      ^^^^^^^ variable.other.member.private.definition
+
+  public function deposit(self): ()
+  --              ^^^^^^^ function.method.public.definition
+  end
+end
+
+export function build(): () end
+--              ^^^^^ function.public.definition
+
 open class Parent
 -- <- keyword.storage.modifier
 --   ^ keyword.storage.modifier
 end
 
 const current = source
---    ^^^^^^^ constant
+--    ^^^^^^^ constant.definition
 
 if local current = source then
 -- ^^^^^ keyword.storage.modifier
 --       ^^^^^^^ variable
   consume(current)
-  --      ^^^^^^^ variable
+  --      ^^^^^^^ variable.definition
 elseif const alternate = source then
 --     ^^^^^ keyword.storage.modifier
 --           ^^^^^^^^^ constant
   consume(alternate)
-  --      ^^^^^^^^^ constant
+  --      ^^^^^^^^^ constant.definition
 else
   consume(current)
-  --      ^^^^^^^ constant
+  --      ^^^^^^^ constant.definition
 end
 
 consume(current)
---      ^^^^^^^ constant
+--      ^^^^^^^ constant.definition
 
 local selected = current
 local result = if local current = current
@@ -54,18 +67,18 @@ local result = if local current = current
 --                      ^^^^^^^ variable
 --                                ^^^^^^^ constant
 then current
---   ^^^^^^^ variable
+--   ^^^^^^^ variable.definition
 elseif const selected = selected
 --     ^^^^^ keyword.storage.modifier
 --           ^^^^^^^^ constant
 --                      ^^^^^^^^ variable
 then selected
---   ^^^^^^^^ constant
+--   ^^^^^^^^ constant.definition
 else current
---   ^^^^^^^ constant
+--   ^^^^^^^ constant.definition
 
 consume(current, selected)
---      ^^^^^^^ constant
+--      ^^^^^^^ constant.definition
 --               ^^^^^^^^ variable
 
 while const selected = selected do
@@ -73,8 +86,8 @@ while const selected = selected do
 --          ^^^^^^^^ constant
 --                     ^^^^^^^^ variable
   consume(selected)
-  --      ^^^^^^^^ constant
+  --      ^^^^^^^^ constant.definition
 end
 
 consume(selected)
---      ^^^^^^^^ variable
+--      ^^^^^^^^ variable.definition

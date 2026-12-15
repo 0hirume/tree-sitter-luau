@@ -7,27 +7,27 @@ const answer: number = 42
 --            ^ type.builtin
 
 const object = {}
---    ^^^^^^ constant
+--    ^^^^^^ constant.definition
 
 object.field = true
--- <- constant
+-- <- constant.definition
 
 object:update()
--- <- constant
+-- <- constant.definition
 
 object:update<<string>>()
--- <- constant
+-- <- constant.definition
 
 function object.reset(): ()
---       ^^^^^^ constant
+--       ^^^^^^ constant.definition
 --              ^^^^^ function.method
 end
 
 local copy = answer
---           ^^^^^^ constant
+--           ^^^^^^ constant.definition
 
 local with = copy
---    ^^^^ variable
+--    ^^^^ variable.definition
 
 local query = model:with()
 --            ^^^^^ variable
@@ -59,9 +59,9 @@ declare utf8: {
 -- <- keyword.storage.modifier
 --      ^^^^ variable.builtin
   codepoint: (string, number?, number?) -> (...number),
-  -- <- variable.other.member
+  -- <- variable.other.member.declaration
   codes: (string) -> ((string, number) -> (number, number), string, number),
-  -- <- variable.other.member
+  -- <- variable.other.member.declaration
 }
 
 function Widget.new(): Widget
@@ -94,17 +94,17 @@ type Accessors = {
 }
 
 local source = require("source")
---    ^^^^^^ variable
+--    ^^^^^^ variable.definition
 
 local data = require("data")
---    ^^^^ variable
+--    ^^^^ variable.definition
 
 model:transform<<Record>>()
 -- <- variable
 --    ^^^^^^^^^ function.method
 
 local Players = game:GetService("Players")
---    ^^^^^^^ namespace
+--    ^^^^^^^ namespace.definition
 --              ^^^^ variable.builtin
 --                   ^^^^^^^^^^ function.builtin
 
@@ -119,11 +119,11 @@ const function operation(): ()
 end
 
 local callback = operation
---               ^ function
+--               ^ function.definition
 
 local function recover_call_highlight(value: boolean)
   value
-  -- <- variable.parameter
+  -- <- variable.parameter.definition
   consume(value)
 end
 
@@ -134,11 +134,11 @@ local function recover_field_call_highlight()
 end
 
 export type Example<Element> = (Element?) -> ()
---                  ^^^^^^^ type.parameter
+--                  ^^^^^^^ type.parameter.definition
 --                              ^^^^^^^ type
 
 type Packed<Value = string, Remaining... = ()> = () -> (Value, Remaining...)
---          ^^^^^ type.parameter
+--          ^^^^^ type.parameter.definition
 --                  ^^^^^^ type.builtin
 --                          ^^^^^^^^^ type.parameter
 --                                                      ^^^^^ type
@@ -160,8 +160,42 @@ local function collect<Value, Remaining...>(value: Value, ...: Remaining...): Va
 end
 
 type Alias = number --- Documentation comment.
---   ^^^^^ type.definition
+--   ^^^^^ type.alias.definition
 --                  ^ comment.documentation
+
+local _unused = 1.5
+--    ^^^^^^^ comment.unused
+
+local ratio = 1.5
+--            ^^^ constant.numeric.float
+
+local count = 0x10
+--            ^^^^ constant.numeric.integer
+
+total += ratio
+-- <- variable.modification
+
+local function ignore(_value) end
+--                    ^^^^^^ comment.unused
+
+export type Shape = number
+--          ^^^^^ type.alias.public.definition
+
+type Frozen = {
+  read size: number,
+  --   ^^^^ variable.other.member.readonly.declaration
+}
+
+declare function spawn(callback: () -> ()): ()
+--               ^^^^^ function.declaration
+
+@deprecated
+function legacy() end
+--       ^^^^^^ function.deprecated.definition
+
+@[deprecated]
+local function obsolete() end
+--             ^^^^^^^^ function.deprecated.definition
 
 local Account = {}
 
@@ -171,7 +205,7 @@ function Account.helpers.format()
 end
 
 local format = function() end
---    ^^^^^^ function
+--    ^^^^^^ function.definition
 
 type Pack<Values...> = (...number) -> Values...
 --              ^^^ punctuation.special

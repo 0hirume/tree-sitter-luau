@@ -7,6 +7,7 @@ const TITLE = "chore: update Roblox types"
 const FILES = [
     spec/roblox-types.json
     queries/highlights.scm
+    queries/helix/highlights.scm
     queries/neovim/highlights.scm
 ]
 

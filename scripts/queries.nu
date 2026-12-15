@@ -6,11 +6,26 @@ const END: string = "; @end generated Roblox types"
 const CLASSES: string = "content/en-us/reference/engine/classes"
 const DATATYPES: string = "content/en-us/reference/engine/datatypes"
 const WIDTH: int = 100
+const HELIX_REFINEMENTS: list<string> = [unused]
+
+const NEOVIM_REFINEMENTS: list<string> = [
+    deprecated
+    modification
+    private
+    public
+    readonly
+    unused
+]
+
+const NEOVIM_DROPPED_TRAITS: list<string> = [declaration definition]
 
 const NEOVIM_CAPTURES: record = {
+    comment.block: comment
+    comment.line: comment
+    comment.line.documentation: comment.documentation
     constant.builtin.boolean: boolean
     constant.character.escape: string.escape
-    constant.numeric: number
+    constant.numeric.float: number.float
     constant.numeric.integer: number
     keyword.control: keyword.repeat
     keyword.control.conditional: keyword.conditional
@@ -22,6 +37,8 @@ const NEOVIM_CAPTURES: record = {
     local.definition.variable.parameter: local.definition.parameter
     namespace: module
     namespace.builtin: module.builtin
+    type.alias: type.definition
+    type.class: type.definition
     type.parameter: type
     variable.other.member: variable.member
 }
@@ -33,6 +50,10 @@ def query-targets []: nothing -> list<record<path: string, source: string>> {
     [
         {path: $path, source: $source}
         {
+            path: ($ROOT | path join queries helix highlights.scm)
+            source: ($source | drop-refinements ...$HELIX_REFINEMENTS)
+        }
+        {
             path: ($ROOT | path join queries neovim highlights.scm)
             source: ($source | neovim-query)
         }
@@ -43,15 +64,45 @@ def query-targets []: nothing -> list<record<path: string, source: string>> {
     ]
 }
 
-def neovim-query []: string -> string {
-    let query: string = $in | str replace --all --regex '\n  \(#is-not\? local\)(\)*)| @local\.definition-value|\n\n\(ERROR\) @error' '$1'
+def capture-names []: string -> list<string> {
+    parse --regex '@(?<name>[a-z][\w.]*)' | get name
+}
 
-    $NEOVIM_CAPTURES
-    | transpose helix neovim
+def drop-refinements [...traits: string]: string -> string {
+    split row "\n\n"
+    | where ($it | capture-names | split row . | all {|part| $part not-in $traits })
+    | str join "\n\n"
+}
+
+def neovim-query []: string -> string {
+    let query: string = (
+        $in
+        | str replace --all --regex '\n  \(#is-not\? local\)(\)*)| @local\.definition-value|\n\n\(ERROR\) @error' '$1'
+        | drop-refinements ...$NEOVIM_REFINEMENTS
+    )
+
+    let renames: list<record<from: string, to: string>> = (
+        $query
+        | capture-names
+        | uniq
+        | each {|name|
+            let kind: string = if ($name | str starts-with local.) {
+                $name
+            } else {
+                $name | split row . | where $it not-in $NEOVIM_DROPPED_TRAITS | str join .
+            }
+
+            {from: $name, to: ($NEOVIM_CAPTURES | get --optional $kind | default $kind)}
+          }
+        | where from != $it.to
+    )
+
+    $renames
     | reduce --fold $query {|capture, text|
-        let pattern: string = $"@($capture.helix | str replace --all . \.)" + '([\s)])'
-        $text | str replace --all --regex $pattern $"@($capture.neovim)$1"
+        let pattern: string = $"@($capture.from | str replace --all . \.)" + '([\s)])'
+        $text | str replace --all --regex $pattern $"@(char nul)($capture.to)$1"
       }
+    | str replace --all $"@(char nul)" @
 }
 
 def files-in [directory: path, pattern: string]: nothing -> list<string> {
@@ -231,11 +282,15 @@ def "main copy" [
     editor: string # Query set: helix, mitos, or neovim.
     runtime: path # Editor runtime root containing queries/.
 ]: nothing -> nothing {
-    assert ($editor in [helix mitos neovim]) $"Unknown editor: ($editor)"
+    let sources: record = {
+        helix: ($ROOT | path join queries helix)
+        mitos: ($ROOT | path join queries)
+        neovim: ($ROOT | path join queries neovim)
+    }
 
-    let variant: string = if $editor == mitos { "helix" } else { $editor }
+    let source: oneof<path, nothing> = $sources | get --optional $editor
+    assert ($source != null) $"Unknown editor: ($editor)"
 
-    let source: path = $ROOT | path join queries $variant
     let queries: list<path> = files-in $source "*.scm"
     let target: path = $runtime | path expand | path join queries luau
 
