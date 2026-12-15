@@ -83,8 +83,18 @@
 (interpolated_string
   (identifier) @local.reference)
 
+(function_declaration
+  name: (function_name
+    .
+    name: (identifier) @local.definition.function .))
+
 (function_name
-  name: (identifier) @local.reference)
+  name: (identifier) @local.reference
+  field: (identifier))
+
+(function_name
+  name: (identifier) @local.reference
+  method: (identifier))
 
 (table_field
   "["
