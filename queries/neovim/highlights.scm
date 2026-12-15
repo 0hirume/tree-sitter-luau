@@ -51,9 +51,14 @@
   (nil_type)
 ] @constant.builtin
 
+"..." @punctuation.special
+
 (vararg_expression) @variable.builtin
 
 (variadic_parameter
+  "..." @variable.builtin)
+
+(declare_variadic_parameter
   "..." @variable.builtin)
 
 (attribute
@@ -271,7 +276,10 @@
     name: (identifier) @function .))
 
 (function_name
-  field: (identifier) @function.method)
+  field: (identifier) @variable.member)
+
+(function_name
+  field: (identifier) @function .)
 
 (function_name
   method: (identifier) @function.method)
@@ -307,8 +315,29 @@
   key: (identifier) @variable.member)
 
 (table_field
-  key: (identifier) @function.method
+  key: (identifier) @function
   value: (function_expression))
+
+(local_declaration
+  bindings: (binding_list
+    .
+    (binding
+      name: (identifier) @function))
+  values: (expression_list
+    .
+    (function_expression)))
+
+(assignment_statement
+  left: (assignment_target_list
+    .
+    [
+      (identifier) @function
+      (field_expression
+        field: (identifier) @function)
+    ])
+  right: (expression_list
+    .
+    (function_expression)))
 
 (call_expression
   function: [
@@ -681,6 +710,39 @@
         (quoted_string) @string.special))))
   (#eq? @variable.builtin "game")
   (#eq? @function.builtin "GetService"))
+
+((call_expression
+  function: (field_expression
+    table: (identifier) @_string
+    field: (identifier) @_method)
+  arguments: (arguments
+    (expression_list
+      .
+      (_)
+      .
+      (string
+        (quoted_string
+          (string_content) @string.regexp)))))
+  (#eq? @_string "string")
+  (#any-of? @_method "find" "match" "gmatch" "gsub"))
+
+((method_call_expression
+  method: (identifier) @_method
+  arguments: (arguments
+    (expression_list
+      .
+      (string
+        (quoted_string
+          (string_content) @string.regexp)))))
+  (#any-of? @_method "find" "match" "gmatch" "gsub"))
+
+((method_call_expression
+  method: (identifier) @_method
+  arguments: (arguments
+    (string
+      (quoted_string
+        (string_content) @string.regexp))))
+  (#any-of? @_method "find" "match" "gmatch" "gsub"))
 
 ((line_comment) @keyword.directive
   (#match? @keyword.directive "^--!(strict|nonstrict|nocheck|native|nolint( .*)?|optimize [0-2])$"))

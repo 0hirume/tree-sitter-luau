@@ -165,6 +165,18 @@ type Alias = number --- Documentation comment.
 
 local Account = {}
 
+function Account.helpers.format()
+--               ^^^^^^^ variable.other.member
+--                       ^^^^^^ function
+end
+
+local format = function() end
+--    ^^^^^^ function
+
+type Pack<Values...> = (...number) -> Values...
+--              ^^^ punctuation.special
+--                      ^^^ punctuation.special
+
 function Account:deposit(amount, ...)
 --                               ^^^ variable.builtin
   for _ = 1, amount do

@@ -31,7 +31,7 @@ module.start()
 
 local handlers = {
   run = function() end,
-  -- <- function.method
+  -- <- function
 }
 
 local part: Part? = Instance.new("Part")

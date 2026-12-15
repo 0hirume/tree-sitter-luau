@@ -21,3 +21,13 @@ local greeting = `hello {name}!`
 --                           ^ punctuation.special
 --                            ^ string
 --                             ^ punctuation.special
+
+local digits = string.match(greeting, "%d+")
+--                                     ^^^ string.regexp
+
+local trimmed = greeting:gsub("%s+$", "")
+--                             ^^^^ string.regexp
+--                                    ^ string
+
+local formatted = string.format("%d", 1)
+--                               ^^ string
