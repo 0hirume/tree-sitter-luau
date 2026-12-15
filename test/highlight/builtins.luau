@@ -36,15 +36,15 @@ local handlers = {
 
 local part: Part? = Instance.new("Part")
 --[[        ^^^^ type.builtin ]]
---[[                ^^^^^^^^ type.builtin ]]
+--[[                ^^^^^^^^ namespace.builtin ]]
 --[[                         ^^^ function.call ]]
 
 local size = UDim2.fromOffset(0, 0)
---[[         ^^^^^ type.builtin ]]
+--[[         ^^^^^ namespace.builtin ]]
 --[[               ^^^^^^^^^^ function.call ]]
 
 local key = Enum.KeyCode.F4
---[[        ^^^^ type.builtin ]]
+--[[        ^^^^ namespace.builtin ]]
 
 local finite = math.isfinite(1)
 --[[           ^ namespace.builtin ]]
@@ -63,7 +63,7 @@ local reflectedAny = types.any
 --[[                       ^ constant.builtin ]]
 
 local noContent = Content.none
---[[              ^ type.builtin ]]
+--[[              ^ namespace.builtin ]]
 --[[                      ^ constant.builtin ]]
 
 local output = print

@@ -565,11 +565,11 @@
 
 ([
   (field_expression
-    table: (identifier) @type.builtin)
+    table: (identifier) @module.builtin)
   (method_call_expression
-    receiver: (identifier) @type.builtin)
+    receiver: (identifier) @module.builtin)
 ]
-  (#any-of? @type.builtin
+  (#any-of? @module.builtin
     "Axes" "BrickColor" "CFrame" "CatalogSearchParams" "Color3" "ColorSequence"
     "ColorSequenceKeypoint" "Content" "DateTime" "DockWidgetPluginGuiInfo" "Enum" "Faces"
     "FloatCurveKey" "Font" "Instance" "InstanceHandle" "NumberRange" "NumberSequence"
@@ -705,15 +705,15 @@
   (#any-of? @constant.builtin "any" "unknown" "never" "boolean" "buffer" "number" "string" "thread"))
 
 ((field_expression
-  table: (identifier) @type.builtin
+  table: (identifier) @module.builtin
   field: (identifier) @function.builtin)
-  (#eq? @type.builtin "Content")
+  (#eq? @module.builtin "Content")
   (#any-of? @function.builtin "fromUri" "fromAssetId" "fromObject"))
 
 ((field_expression
-  table: (identifier) @type.builtin
+  table: (identifier) @module.builtin
   field: (identifier) @constant.builtin)
-  (#eq? @type.builtin "Content")
+  (#eq? @module.builtin "Content")
   (#eq? @constant.builtin "none"))
 
 ((method_call_expression

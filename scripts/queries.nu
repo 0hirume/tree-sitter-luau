@@ -149,11 +149,11 @@ def render-value-types [...types: string]: nothing -> string {
     [
         "(["
         "  (field_expression"
-        "    table: (identifier) @type.builtin)"
+        "    table: (identifier) @namespace.builtin)"
         "  (method_call_expression"
-        "    receiver: (identifier) @type.builtin)"
+        "    receiver: (identifier) @namespace.builtin)"
         "]"
-        "  (#any-of? @type.builtin"
+        "  (#any-of? @namespace.builtin"
         ...($rows | drop)
         $"($rows | last))"
         "  (#is-not? local))"
