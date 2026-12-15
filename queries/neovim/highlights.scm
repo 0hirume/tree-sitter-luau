@@ -221,11 +221,10 @@
     ">"
   ] @punctuation.bracket)
 
-((unicode_escape
+(unicode_escape
   "{" @punctuation.special
   (escape_codepoint) @number
   "}" @punctuation.special)
-  (#set! priority 101))
 
 (interpolated_string
   [
