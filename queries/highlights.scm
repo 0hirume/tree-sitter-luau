@@ -54,7 +54,14 @@
   (nil_type)
 ] @constant.builtin
 
-"..." @punctuation.special
+(variadic_type_pack
+  "..." @punctuation.special)
+
+(generic_type_pack
+  "..." @punctuation.special)
+
+(generic_type_pack_definition
+  "..." @punctuation.special)
 
 (vararg_expression) @variable.builtin
 
@@ -217,12 +224,11 @@
     ">"
   ] @punctuation.bracket)
 
-(unicode_escape
-  [
-    "{"
-    "}"
-  ] @punctuation.special
-  (escape_codepoint) @constant.numeric.integer)
+((unicode_escape
+  "{" @punctuation.special
+  (escape_codepoint) @constant.numeric.integer
+  "}" @punctuation.special)
+  (#set! priority 101))
 
 (interpolated_string
   [
