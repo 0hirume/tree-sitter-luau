@@ -6,14 +6,13 @@ const TITLE = "chore: update Roblox types"
 
 const FILES = [
     spec/roblox-types.json
-    spec/LICENSE
     queries/highlights.scm
     queries/neovim/highlights.scm
 ]
 
 def main []: nothing -> nothing {
     git clone --filter=blob:none --single-branch --sparse https://github.com/Roblox/creator-docs.git $CHECKOUT
-    git -C $CHECKOUT sparse-checkout set --no-cone /content/en-us/reference/engine/classes /content/en-us/reference/engine/datatypes /LICENSE
+    git -C $CHECKOUT sparse-checkout set --no-cone /content/en-us/reference/engine/classes /content/en-us/reference/engine/datatypes
     nu scripts/queries.nu update $CHECKOUT
     ts_query_ls format queries
     nu scripts/queries.nu check
@@ -42,6 +41,6 @@ def main []: nothing -> nothing {
     let count: int = gh pr list --base $env.BASE_BRANCH --head $BRANCH --state open --json number --jq length | str trim | into int
 
     if $count == 0 {
-        gh pr create --base $env.BASE_BRANCH --head $BRANCH --title $TITLE --body "Updates Roblox type metadata, licensing, and generated highlights. Requires review."
+        gh pr create --base $env.BASE_BRANCH --head $BRANCH --title $TITLE --body "Updates Roblox type metadata and generated highlights. Requires review."
     }
 }
