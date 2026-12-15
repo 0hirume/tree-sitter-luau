@@ -1,5 +1,3 @@
-#!/usr/bin/env nu
-
 use std/assert
 
 const ROOT: string = path self | path dirname | path dirname
@@ -8,6 +6,7 @@ const SOURCES: string = $REFERENCE | path join sources
 const LIMIT: int = 200
 const IDENTIFIER: string = '\(identifier \[(?<row>\d+), (?<column>\d+)\] - \[(?<end_row>\d+), (?<end_column>\d+)\]\)'
 const FIELD: string = '^(?<tag>input|mutation|rejected|name|token name) (?<value>.*)$'
+const TREE: string = '(?s)\(source_file (?<tree>.*?)(?=\(source_file |\z)'
 
 const CONTEXT_SENSITIVE_CHECKS: list<string> = [
     "Cannot duplicate attribute '"
@@ -30,57 +29,29 @@ def fields [tag: string]: record -> list<string> {
     get --optional $tag | get --optional value | default []
 }
 
-def entry []: string -> record {
-    let rows: list<string> = $in | lines
-    let tagged: record = $rows | parse --regex $FIELD | group-by tag
-    let names: list<string> = $tagged | fields name
-    let tokens: list<string> = $tagged | fields "token name"
-
-    {
-        name: ($tagged | fields input | first)
-        mutation: ($tagged | fields mutation)
-        accepted: ("accepted" in $rows)
-        rejection: ($tagged | fields rejected | str join)
-        identifiers: ($tokens | where $it in $names)
-        keywords: ($tokens | where $it not-in $names)
-    }
-}
-
 def entries []: nothing -> list<record> {
     [files snippets]
     | each {|set|
         open --raw ($REFERENCE | path join $"($set).txt")
         | split row "\nend\n"
         | where ($it | str trim | is-not-empty)
-        | each { entry }
+        | each {|record|
+            let rows: list<string> = $record | lines
+            let tagged: record = $rows | parse --regex $FIELD | group-by tag
+            let names: list<string> = $tagged | fields name
+            let tokens: list<string> = $tagged | fields "token name"
+
+            {
+                name: ($tagged | fields input | first)
+                mutation: ($tagged | fields mutation)
+                accepted: ("accepted" in $rows)
+                rejection: ($tagged | fields rejected | str join)
+                identifiers: ($tokens | where $it in $names)
+                keywords: ($tokens | where $it not-in $names)
+            }
+          }
     }
     | flatten
-}
-
-def materialize [directory: path]: record -> string {
-    let input: record = $in
-
-    if ($input.mutation | is-empty) {
-        return ($SOURCES | path join $input.name)
-    }
-
-    let mutation: record = $input.mutation | first | parse "{base} {operation} {begin} {end}" | first
-    let base: binary = open --raw ($SOURCES | path join $mutation.base) | into binary
-    let begin: int = $mutation.begin | into int
-    let end: int = $mutation.end | into int
-    let head: binary = $base | bytes at ..<$begin
-    let middle: binary = $base | bytes at $begin..<$end
-    let tail: binary = $base | bytes at $end..
-    let target: path = $directory | path join $"($input.name | str replace --all --regex '[/#.]' _).luau"
-
-    if $mutation.operation == delete {
-        bytes build $head $tail
-    } else {
-        bytes build $head $middle $middle $tail
-    }
-    | save --raw --force $target
-
-    $target
 }
 
 def parse-trees [--summary]: list<string> -> string {
@@ -104,62 +75,6 @@ def parse-trees [--summary]: list<string> -> string {
     $result.stdout
 }
 
-def verdicts [...paths: string]: list<record> -> list<string> {
-    let inputs: list<record> = $in
-
-    let summaries: list<record> = (
-        $paths
-        | parse-trees --summary
-        | lines
-        | skip until {|line| $line == "{" }
-        | str join (char newline)
-        | from json
-        | get parse_summaries
-    )
-
-    assert (($summaries | length) == ($inputs | length)) "tree-sitter skipped oracle inputs"
-
-    $inputs
-    | merge ($summaries | select successful)
-    | where $it.accepted != $it.successful
-    | where not ($it.successful and ($CONTEXT_SENSITIVE_CHECKS | any {|check| $it.rejection =~ $check }))
-    | each {|input|
-        let luau: string = if $input.accepted { "accepts" } else { $"rejects at ($input.rejection)" }
-
-        let grammar: string = if $input.successful { "accepts" } else { "rejects" }
-
-        $"($input.name): Luau ($luau), tree-sitter ($grammar)"
-    }
-}
-
-def identifiers []: list<record> -> list<string> {
-    let checked: list<record> = $in | where $it.accepted and ($it.mutation | is-empty)
-
-    let trees: list<list<string>> = (
-        $checked
-        | each {|input| $SOURCES | path join $input.name }
-        | parse-trees
-        | split row "(source_file "
-        | skip 1
-        | each { parse --regex $IDENTIFIER | format pattern "{row}:{column} {end_row}:{end_column}" }
-    )
-
-    assert (($trees | length) == ($checked | length)) "tree-sitter skipped oracle inputs"
-
-    $checked
-    | merge ($trees | wrap found)
-    | each {|input|
-        let missing: list<string> = $input.identifiers | where $it not-in $input.found
-        let extra: list<string> = $input.keywords | where $it in $input.found
-
-        [
-            ...($missing | each {|range| $"($input.name): Luau identifier at ($range) is not an identifier" })
-            ...($extra | each {|range| $"($input.name): Luau keyword at ($range) is an identifier" })
-        ]
-    }
-    | flatten
-}
-
 def report [kind: string]: list<string> -> bool {
     let failures: list<string> = $in
 
@@ -178,9 +93,86 @@ def main []: nothing -> nothing {
 
     let directory: path = mktemp --directory
     let inputs: list<record> = entries
-    let paths: list<string> = $inputs | each { materialize $directory }
-    let verdicts_match: bool = $inputs | verdicts ...$paths | report verdict
-    let identifiers_match: bool = $inputs | identifiers | report identifier
+
+    let paths: list<string> = $inputs | each {|input|
+        if ($input.mutation | is-empty) {
+            $SOURCES | path join $input.name
+        } else {
+            let mutation: record = $input.mutation | first | parse "{base} {operation} {begin} {end}" | first
+            let base: binary = open --raw ($SOURCES | path join $mutation.base) | into binary
+            let begin: int = $mutation.begin | into int
+            let end: int = $mutation.end | into int
+            let head: binary = $base | bytes at ..<$begin
+            let middle: binary = $base | bytes at $begin..<$end
+            let tail: binary = $base | bytes at $end..
+            let target: path = $directory | path join $"($input.name | str replace --all --regex '[/#.]' _).luau"
+
+            if $mutation.operation == delete {
+                bytes build $head $tail
+            } else {
+                bytes build $head $middle $middle $tail
+            }
+            | save --raw --force $target
+
+            $target
+        }
+    }
+
+    let summaries: list<record> = (
+        $paths
+        | parse-trees --summary
+        | lines
+        | skip until {|line| $line == "{" }
+        | str join (char newline)
+        | from json
+        | get parse_summaries
+    )
+
+    assert (($summaries | length) == ($inputs | length)) "tree-sitter skipped oracle inputs"
+
+    let verdicts_match: bool = (
+        $inputs
+        | merge ($summaries | select successful)
+        | where accepted != $it.successful
+        | where not ($it.successful and ($CONTEXT_SENSITIVE_CHECKS | any {|check| $it.rejection =~ $check }))
+        | each {|input|
+            let luau: string = if $input.accepted { "accepts" } else { $"rejects at ($input.rejection)" }
+
+            let grammar: string = if $input.successful { "accepts" } else { "rejects" }
+
+            $"($input.name): Luau ($luau), tree-sitter ($grammar)"
+          }
+        | report verdict
+    )
+
+    let checked: list<record> = $inputs | where $it.accepted and ($it.mutation | is-empty)
+
+    let trees: list<list<string>> = (
+        $checked
+        | each {|input| $SOURCES | path join $input.name }
+        | parse-trees
+        | parse --regex $TREE
+        | get tree
+        | each { parse --regex $IDENTIFIER | format pattern "{row}:{column} {end_row}:{end_column}" }
+    )
+
+    assert (($trees | length) == ($checked | length)) "tree-sitter skipped oracle inputs"
+
+    let identifiers_match: bool = (
+        $checked
+        | merge ($trees | wrap found)
+        | each {|input|
+            let missing: list<string> = $input.identifiers | where $it not-in $input.found
+            let extra: list<string> = $input.keywords | where $it in $input.found
+
+            [
+                ...($missing | each {|range| $"($input.name): Luau identifier at ($range) is not an identifier" })
+                ...($extra | each {|range| $"($input.name): Luau keyword at ($range) is an identifier" })
+            ]
+          }
+        | flatten
+        | report identifier
+    )
 
     rm --recursive $directory
 
