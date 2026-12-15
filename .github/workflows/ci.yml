@@ -13,6 +13,34 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: tree-sitter/setup-action/cli@faab9a23fa6195da0f1cf868219cc1e89f238d3d # v2
+
+      - uses: tree-sitter/parser-test-action@92e35c06b51ea26c80ffbd3cc8d9286d9110df17 # v3
+
+  fuzz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: tree-sitter/fuzz-action@6a1dcff00aefd038ba418bd63732a9add4901266 # v4
+
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -31,9 +59,6 @@ jobs:
         env:
           CC: clang
         run: |
-          tree-sitter generate --js-runtime native --abi 15
-          tree-sitter test
-
           nu scripts/oracle.nu
           nu scripts/queries.nu check
           tree-sitter build
@@ -44,7 +69,7 @@ jobs:
           oxfmt --check grammar.js
 
           clang-format --dry-run --Werror src/scanner.c
-          clang-tidy src/scanner.c bindings/c/tree_sitter/tree-sitter-luau.h -- -xc -std=c11 -resource-dir="$(clang -print-resource-dir)"
+          clang-tidy src/scanner.c bindings/c/tree_sitter/tree-sitter-luau.h -- -xc -std=c99 -resource-dir="$(clang -print-resource-dir)"
 
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang
           cmake --build build
