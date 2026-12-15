@@ -187,11 +187,27 @@
   "]"
   "{"
   "}"
-  "<"
-  ">"
   "<<"
   ">>"
 ] @punctuation.bracket
+
+(generic_definition_list
+  [
+    "<"
+    ">"
+  ] @punctuation.bracket)
+
+(generic_parameter_list
+  [
+    "<"
+    ">"
+  ] @punctuation.bracket)
+
+(type_reference
+  [
+    "<"
+    ">"
+  ] @punctuation.bracket)
 
 (unicode_escape
   [

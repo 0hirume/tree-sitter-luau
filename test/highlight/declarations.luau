@@ -144,7 +144,13 @@ type Packed<Value = string, Remaining... = ()> = () -> (Value, Remaining...)
 --                                                      ^^^^^ type
 --                                                             ^^^^^^^^^ type.parameter
 
+local smaller = 1 < 2 and 3 > 2
+--                ^ operator
+--                          ^ operator
+
 local function collect<Value, Remaining...>(value: Value, ...: Remaining...): Value
+--                    ^ punctuation.bracket
+--                                        ^ punctuation.bracket
 --                     ^^^^^ type.parameter
 --                            ^^^^^^^^^ type.parameter
 --                                                 ^^^^^ type
