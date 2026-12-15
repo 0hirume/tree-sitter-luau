@@ -588,46 +588,120 @@
 
 ((field_expression
   table: (identifier) @module.builtin
-  field: (identifier) @function.builtin) @_member
-  (#any-of? @_member
-    "bit32.arshift" "bit32.lrotate" "bit32.lshift" "bit32.replace" "bit32.rrotate" "bit32.rshift"
-    "bit32.btest" "bit32.bxor" "bit32.band" "bit32.bnot" "bit32.bor" "bit32.countlz" "bit32.countrz"
-    "bit32.extract" "bit32.byteswap" "coroutine.close" "coroutine.create" "coroutine.finally"
-    "coroutine.isyieldable" "coroutine.resume" "coroutine.running" "coroutine.status"
-    "coroutine.wrap" "coroutine.yield" "debug.info" "debug.traceback" "debug.profilebegin"
-    "debug.profileend" "debug.resetmemorycategory" "debug.setmemorycategory" "debug.dumpcodesize"
-    "math.abs" "math.acos" "math.asin" "math.atan" "math.atan2" "math.ceil" "math.clamp" "math.cos"
-    "math.cosh" "math.deg" "math.exp" "math.floor" "math.fmod" "math.frexp" "math.isfinite"
-    "math.isinf" "math.isnan" "math.ldexp" "math.lerp" "math.log" "math.log10" "math.map" "math.max"
-    "math.min" "math.modf" "math.noise" "math.pow" "math.rad" "math.random" "math.randomseed"
-    "math.round" "math.sign" "math.sin" "math.sinh" "math.sqrt" "math.tan" "math.tanh" "os.clock"
-    "os.date" "os.difftime" "os.time" "string.byte" "string.char" "string.find" "string.format"
-    "string.gmatch" "string.gsub" "string.len" "string.lower" "string.match" "string.pack"
-    "string.packsize" "string.rep" "string.reverse" "string.split" "string.sub" "string.unpack"
-    "string.upper" "table.create" "table.clear" "table.clone" "table.concat" "table.foreach"
-    "table.foreachi" "table.find" "table.freeze" "table.getn" "table.insert" "table.isfrozen"
-    "table.maxn" "table.move" "table.pack" "table.remove" "table.sort" "table.unpack" "task.cancel"
-    "task.defer" "task.delay" "task.synchronize" "task.desynchronize" "task.spawn" "task.wait"
-    "utf8.char" "utf8.codepoint" "utf8.codes" "utf8.graphemes" "utf8.len" "utf8.offset"
-    "utf8.nfcnormalize" "utf8.nfdnormalize" "buffer.create" "buffer.fromstring" "buffer.tostring"
-    "buffer.len" "buffer.copy" "buffer.fill" "buffer.readbits" "buffer.writebits" "buffer.readi8"
-    "buffer.readu8" "buffer.readi16" "buffer.readu16" "buffer.readi32" "buffer.readu32"
-    "buffer.readf32" "buffer.readf64" "buffer.writei8" "buffer.writeu8" "buffer.writei16"
-    "buffer.writeu16" "buffer.writei32" "buffer.writeu32" "buffer.writef32" "buffer.writef64"
-    "buffer.readstring" "buffer.writestring" "buffer.readvectorf32x2" "buffer.readvectorf32x3"
-    "buffer.writevectorf32x2" "buffer.writevectorf32x3" "vector.create" "vector.magnitude"
-    "vector.normalize" "vector.cross" "vector.dot" "vector.angle" "vector.floor" "vector.ceil"
-    "vector.abs" "vector.sign" "vector.clamp" "vector.max" "vector.min" "vector.lerp"
-    "types.singleton" "types.negationof" "types.unionof" "types.intersectionof" "types.newtable"
-    "types.newfunction" "types.copy" "types.generic" "types.optional"))
+  field: (identifier) @function.builtin)
+  (#eq? @module.builtin "bit32")
+  (#any-of? @function.builtin
+    "arshift" "lrotate" "lshift" "replace" "rrotate" "rshift" "btest" "bxor" "band" "bnot" "bor"
+    "countlz" "countrz" "extract" "byteswap"))
 
 ((field_expression
   table: (identifier) @module.builtin
-  field: (identifier) @constant.builtin) @_member
-  (#any-of? @_member
-    "math.e" "math.huge" "math.nan" "math.phi" "math.pi" "math.sqrt2" "math.tau" "utf8.charpattern"
-    "vector.zero" "vector.one" "types.any" "types.unknown" "types.never" "types.boolean"
-    "types.buffer" "types.number" "types.string" "types.thread"))
+  field: (identifier) @function.builtin)
+  (#eq? @module.builtin "coroutine")
+  (#any-of? @function.builtin
+    "close" "create" "finally" "isyieldable" "resume" "running" "status" "wrap" "yield"))
+
+((field_expression
+  table: (identifier) @module.builtin
+  field: (identifier) @function.builtin)
+  (#eq? @module.builtin "debug")
+  (#any-of? @function.builtin
+    "info" "traceback" "profilebegin" "profileend" "resetmemorycategory" "setmemorycategory"
+    "dumpcodesize"))
+
+((field_expression
+  table: (identifier) @module.builtin
+  field: (identifier) @function.builtin)
+  (#eq? @module.builtin "math")
+  (#any-of? @function.builtin
+    "abs" "acos" "asin" "atan" "atan2" "ceil" "clamp" "cos" "cosh" "deg" "exp" "floor" "fmod"
+    "frexp" "isfinite" "isinf" "isnan" "ldexp" "lerp" "log" "log10" "map" "max" "min" "modf" "noise"
+    "pow" "rad" "random" "randomseed" "round" "sign" "sin" "sinh" "sqrt" "tan" "tanh"))
+
+((field_expression
+  table: (identifier) @module.builtin
+  field: (identifier) @constant.builtin)
+  (#eq? @module.builtin "math")
+  (#any-of? @constant.builtin "e" "huge" "nan" "phi" "pi" "sqrt2" "tau"))
+
+((field_expression
+  table: (identifier) @module.builtin
+  field: (identifier) @function.builtin)
+  (#eq? @module.builtin "os")
+  (#any-of? @function.builtin "clock" "date" "difftime" "time"))
+
+((field_expression
+  table: (identifier) @module.builtin
+  field: (identifier) @function.builtin)
+  (#eq? @module.builtin "string")
+  (#any-of? @function.builtin
+    "byte" "char" "find" "format" "gmatch" "gsub" "len" "lower" "match" "pack" "packsize" "rep"
+    "reverse" "split" "sub" "unpack" "upper"))
+
+((field_expression
+  table: (identifier) @module.builtin
+  field: (identifier) @function.builtin)
+  (#eq? @module.builtin "table")
+  (#any-of? @function.builtin
+    "create" "clear" "clone" "concat" "foreach" "foreachi" "find" "freeze" "getn" "insert"
+    "isfrozen" "maxn" "move" "pack" "remove" "sort" "unpack"))
+
+((field_expression
+  table: (identifier) @module.builtin
+  field: (identifier) @function.builtin)
+  (#eq? @module.builtin "task")
+  (#any-of? @function.builtin "cancel" "defer" "delay" "synchronize" "desynchronize" "spawn" "wait"))
+
+((field_expression
+  table: (identifier) @module.builtin
+  field: (identifier) @function.builtin)
+  (#eq? @module.builtin "utf8")
+  (#any-of? @function.builtin
+    "char" "codepoint" "codes" "graphemes" "len" "offset" "nfcnormalize" "nfdnormalize"))
+
+((field_expression
+  table: (identifier) @module.builtin
+  field: (identifier) @constant.builtin)
+  (#eq? @module.builtin "utf8")
+  (#eq? @constant.builtin "charpattern"))
+
+((field_expression
+  table: (identifier) @module.builtin
+  field: (identifier) @function.builtin)
+  (#eq? @module.builtin "buffer")
+  (#any-of? @function.builtin
+    "create" "fromstring" "tostring" "len" "copy" "fill" "readbits" "writebits" "readi8" "readu8"
+    "readi16" "readu16" "readi32" "readu32" "readf32" "readf64" "writei8" "writeu8" "writei16"
+    "writeu16" "writei32" "writeu32" "writef32" "writef64" "readstring" "writestring"
+    "readvectorf32x2" "readvectorf32x3" "writevectorf32x2" "writevectorf32x3"))
+
+((field_expression
+  table: (identifier) @module.builtin
+  field: (identifier) @function.builtin)
+  (#eq? @module.builtin "vector")
+  (#any-of? @function.builtin
+    "create" "magnitude" "normalize" "cross" "dot" "angle" "floor" "ceil" "abs" "sign" "clamp" "max"
+    "min" "lerp"))
+
+((field_expression
+  table: (identifier) @module.builtin
+  field: (identifier) @constant.builtin)
+  (#eq? @module.builtin "vector")
+  (#any-of? @constant.builtin "zero" "one"))
+
+((field_expression
+  table: (identifier) @module.builtin
+  field: (identifier) @function.builtin)
+  (#eq? @module.builtin "types")
+  (#any-of? @function.builtin
+    "singleton" "negationof" "unionof" "intersectionof" "newtable" "newfunction" "copy" "generic"
+    "optional"))
+
+((field_expression
+  table: (identifier) @module.builtin
+  field: (identifier) @constant.builtin)
+  (#eq? @module.builtin "types")
+  (#any-of? @constant.builtin "any" "unknown" "never" "boolean" "buffer" "number" "string" "thread"))
 
 ((field_expression
   table: (identifier) @type.builtin

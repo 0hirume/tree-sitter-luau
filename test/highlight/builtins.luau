@@ -50,6 +50,10 @@ local finite = math.isfinite(1)
 --             ^ namespace.builtin
 --                  ^ function.builtin
 
+local wrapped = math
+  .floor(1.5)
+-- ^^^^^ function.builtin
+
 local reflected = types.singleton("string")
 --                ^ namespace.builtin
 --                      ^ function.builtin
