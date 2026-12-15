@@ -152,3 +152,24 @@ local function collect<Value, Remaining...>(value: Value, ...: Remaining...): Va
 --                                                                            ^^^^^ type
   return value
 end
+
+type Alias = number --- Documentation comment.
+--   ^^^^^ type.definition
+--                  ^ comment.documentation
+
+local Account = {}
+
+function Account:deposit(amount, ...)
+--                               ^^^ variable.builtin
+  for _ = 1, amount do
+  --                ^^ keyword.control.repeat
+    self.balance += select("#", ...)
+    -- <- variable.builtin
+  end
+  -- <- keyword.control.repeat
+  if amount then
+    return
+  end
+  -- <- keyword.control.conditional
+end
+-- <- keyword.function

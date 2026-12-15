@@ -4,30 +4,30 @@ local Players = game:GetService("Players")
 --                              ^ string.special
 
 Players:GetPlayers()
---      ^^^^^^^^^^ function.method
+--      ^^^^^^^^^^ function.method.call
 
 consume(Players.PlayerAdded)
 --              ^^^^^^^^^^^ variable.other.member
 
 print(math.abs(1), math.pi)
 -- <- function.builtin
---    ^ variable.builtin
+--    ^ namespace.builtin
 --         ^ function.builtin
---                 ^ variable.builtin
+--                 ^ namespace.builtin
 --                      ^ constant.builtin
 
 local frozen = table.freeze({})
---             ^ variable.builtin
+--             ^ namespace.builtin
 --                   ^ function.builtin
 --                          ^ constructor
 
 local format = print
 local formatted = string.format("%s", format)
---                ^^^^^^ variable.builtin
+--                ^^^^^^ namespace.builtin
 
 module.start()
 -- <- variable
---     ^ function
+--     ^ function.call
 
 local handlers = {
   run = function() end,
@@ -37,25 +37,25 @@ local handlers = {
 local part: Part? = Instance.new("Part")
 --          ^^^^ type.builtin
 --                  ^^^^^^^^ type.builtin
---                           ^^^ function
+--                           ^^^ function.call
 
 local size = UDim2.fromOffset(0, 0)
 --           ^^^^^ type.builtin
---                 ^^^^^^^^^^ function
+--                 ^^^^^^^^^^ function.call
 
 local key = Enum.KeyCode.F4
 --          ^^^^ type.builtin
 
 local finite = math.isfinite(1)
---             ^ variable.builtin
+--             ^ namespace.builtin
 --                  ^ function.builtin
 
 local reflected = types.singleton("string")
---                ^ variable.builtin
+--                ^ namespace.builtin
 --                      ^ function.builtin
 
 local reflectedAny = types.any
---                   ^ variable.builtin
+--                   ^ namespace.builtin
 --                         ^ constant.builtin
 
 local noContent = Content.none

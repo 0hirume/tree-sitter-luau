@@ -8,14 +8,22 @@
     "time" "tonumber" "tostring" "type" "typeof" "unpack" "UserSettings" "version" "warn" "xpcall"))
 
 ((identifier) @variable.builtin
-  (#any-of? @variable.builtin
-    "_G" "_VERSION" "bit32" "buffer" "coroutine" "debug" "game" "math" "os" "plugin" "script"
-    "string" "table" "task" "utf8" "vector" "workspace"))
+  (#any-of? @variable.builtin "_VERSION" "game" "plugin" "script" "workspace"))
+
+((identifier) @module.builtin
+  (#any-of? @module.builtin
+    "_G" "bit32" "buffer" "coroutine" "debug" "math" "os" "string" "table" "task" "utf8" "vector"))
+
+((identifier) @variable.builtin
+  (#eq? @variable.builtin "self"))
 
 [
   (line_comment)
   (block_comment)
 ] @comment
+
+((line_comment) @comment.documentation
+  (#match? @comment.documentation "^---"))
 
 [
   (quoted_string)
@@ -43,7 +51,10 @@
   (nil_type)
 ] @constant.builtin
 
-(vararg_expression) @constant
+(vararg_expression) @variable.builtin
+
+(variadic_parameter
+  "..." @variable.builtin)
 
 (attribute
   name: (identifier) @attribute)
@@ -79,6 +90,27 @@
 
 (function_body
   "end" @keyword.function)
+
+(while_statement
+  [
+    "do"
+    "end"
+  ] @keyword.repeat)
+
+(numeric_for_statement
+  [
+    "do"
+    "end"
+  ] @keyword.repeat)
+
+(generic_for_statement
+  [
+    "do"
+    "end"
+  ] @keyword.repeat)
+
+(if_statement
+  "end" @keyword.conditional)
 
 "function" @keyword.function
 
@@ -247,7 +279,7 @@
   name: (identifier) @function.method)
 
 (method_call_expression
-  method: (identifier) @function.method)
+  method: (identifier) @function.method.call)
 
 (type_instantiation_expression
   function: (identifier) @function)
@@ -264,9 +296,9 @@
 
 (call_expression
   function: [
-    (identifier) @function
+    (identifier) @function.call
     (field_expression
-      field: (identifier) @function)
+      field: (identifier) @function.call)
   ]
   .
   [
@@ -291,7 +323,7 @@
   name: (identifier) @variable.member)
 
 (type_alias_declaration
-  name: (identifier) @type)
+  name: (identifier) @type.definition)
 
 (extern_type_declaration
   name: (identifier) @type)
@@ -495,88 +527,88 @@
     "time" "tonumber" "tostring" "type" "typeof" "unpack" "UserSettings" "version" "warn" "xpcall"))
 
 ((field_expression
-  table: (identifier) @variable.builtin
+  table: (identifier) @module.builtin
   field: (identifier) @function.builtin)
-  (#eq? @variable.builtin "bit32")
+  (#eq? @module.builtin "bit32")
   (#any-of? @function.builtin
     "arshift" "lrotate" "lshift" "replace" "rrotate" "rshift" "btest" "bxor" "band" "bnot" "bor"
     "countlz" "countrz" "extract" "byteswap"))
 
 ((field_expression
-  table: (identifier) @variable.builtin
+  table: (identifier) @module.builtin
   field: (identifier) @function.builtin)
-  (#eq? @variable.builtin "coroutine")
+  (#eq? @module.builtin "coroutine")
   (#any-of? @function.builtin
     "close" "create" "finally" "isyieldable" "resume" "running" "status" "wrap" "yield"))
 
 ((field_expression
-  table: (identifier) @variable.builtin
+  table: (identifier) @module.builtin
   field: (identifier) @function.builtin)
-  (#eq? @variable.builtin "debug")
+  (#eq? @module.builtin "debug")
   (#any-of? @function.builtin
     "info" "traceback" "profilebegin" "profileend" "resetmemorycategory" "setmemorycategory"
     "dumpcodesize"))
 
 ((field_expression
-  table: (identifier) @variable.builtin
+  table: (identifier) @module.builtin
   field: (identifier) @function.builtin)
-  (#eq? @variable.builtin "math")
+  (#eq? @module.builtin "math")
   (#any-of? @function.builtin
     "abs" "acos" "asin" "atan" "atan2" "ceil" "clamp" "cos" "cosh" "deg" "exp" "floor" "fmod"
     "frexp" "isfinite" "isinf" "isnan" "ldexp" "lerp" "log" "log10" "map" "max" "min" "modf" "noise"
     "pow" "rad" "random" "randomseed" "round" "sign" "sin" "sinh" "sqrt" "tan" "tanh"))
 
 ((field_expression
-  table: (identifier) @variable.builtin
+  table: (identifier) @module.builtin
   field: (identifier) @constant.builtin)
-  (#eq? @variable.builtin "math")
+  (#eq? @module.builtin "math")
   (#any-of? @constant.builtin "e" "huge" "nan" "phi" "pi" "sqrt2" "tau"))
 
 ((field_expression
-  table: (identifier) @variable.builtin
+  table: (identifier) @module.builtin
   field: (identifier) @function.builtin)
-  (#eq? @variable.builtin "os")
+  (#eq? @module.builtin "os")
   (#any-of? @function.builtin "clock" "date" "difftime" "time"))
 
 ((field_expression
-  table: (identifier) @variable.builtin
+  table: (identifier) @module.builtin
   field: (identifier) @function.builtin)
-  (#eq? @variable.builtin "string")
+  (#eq? @module.builtin "string")
   (#any-of? @function.builtin
     "byte" "char" "find" "format" "gmatch" "gsub" "len" "lower" "match" "pack" "packsize" "rep"
     "reverse" "split" "sub" "unpack" "upper"))
 
 ((field_expression
-  table: (identifier) @variable.builtin
+  table: (identifier) @module.builtin
   field: (identifier) @function.builtin)
-  (#eq? @variable.builtin "table")
+  (#eq? @module.builtin "table")
   (#any-of? @function.builtin
     "create" "clear" "clone" "concat" "foreach" "foreachi" "find" "freeze" "getn" "insert"
     "isfrozen" "maxn" "move" "pack" "remove" "sort" "unpack"))
 
 ((field_expression
-  table: (identifier) @variable.builtin
+  table: (identifier) @module.builtin
   field: (identifier) @function.builtin)
-  (#eq? @variable.builtin "task")
+  (#eq? @module.builtin "task")
   (#any-of? @function.builtin "cancel" "defer" "delay" "synchronize" "desynchronize" "spawn" "wait"))
 
 ((field_expression
-  table: (identifier) @variable.builtin
+  table: (identifier) @module.builtin
   field: (identifier) @function.builtin)
-  (#eq? @variable.builtin "utf8")
+  (#eq? @module.builtin "utf8")
   (#any-of? @function.builtin
     "char" "codepoint" "codes" "graphemes" "len" "offset" "nfcnormalize" "nfdnormalize"))
 
 ((field_expression
-  table: (identifier) @variable.builtin
+  table: (identifier) @module.builtin
   field: (identifier) @constant.builtin)
-  (#eq? @variable.builtin "utf8")
+  (#eq? @module.builtin "utf8")
   (#eq? @constant.builtin "charpattern"))
 
 ((field_expression
-  table: (identifier) @variable.builtin
+  table: (identifier) @module.builtin
   field: (identifier) @function.builtin)
-  (#eq? @variable.builtin "buffer")
+  (#eq? @module.builtin "buffer")
   (#any-of? @function.builtin
     "create" "fromstring" "tostring" "len" "copy" "fill" "readbits" "writebits" "readi8" "readu8"
     "readi16" "readu16" "readi32" "readu32" "readf32" "readf64" "writei8" "writeu8" "writei16"
@@ -584,31 +616,31 @@
     "readvectorf32x2" "readvectorf32x3" "writevectorf32x2" "writevectorf32x3"))
 
 ((field_expression
-  table: (identifier) @variable.builtin
+  table: (identifier) @module.builtin
   field: (identifier) @function.builtin)
-  (#eq? @variable.builtin "vector")
+  (#eq? @module.builtin "vector")
   (#any-of? @function.builtin
     "create" "magnitude" "normalize" "cross" "dot" "angle" "floor" "ceil" "abs" "sign" "clamp" "max"
     "min" "lerp"))
 
 ((field_expression
-  table: (identifier) @variable.builtin
+  table: (identifier) @module.builtin
   field: (identifier) @constant.builtin)
-  (#eq? @variable.builtin "vector")
+  (#eq? @module.builtin "vector")
   (#any-of? @constant.builtin "zero" "one"))
 
 ((field_expression
-  table: (identifier) @variable.builtin
+  table: (identifier) @module.builtin
   field: (identifier) @function.builtin)
-  (#eq? @variable.builtin "types")
+  (#eq? @module.builtin "types")
   (#any-of? @function.builtin
     "singleton" "negationof" "unionof" "intersectionof" "newtable" "newfunction" "copy" "generic"
     "optional"))
 
 ((field_expression
-  table: (identifier) @variable.builtin
+  table: (identifier) @module.builtin
   field: (identifier) @constant.builtin)
-  (#eq? @variable.builtin "types")
+  (#eq? @module.builtin "types")
   (#any-of? @constant.builtin "any" "unknown" "never" "boolean" "buffer" "number" "string" "thread"))
 
 ((field_expression

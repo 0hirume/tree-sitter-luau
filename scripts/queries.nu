@@ -22,6 +22,7 @@ const NEOVIM_CAPTURES: record = {
     local.definition.variable: local.definition.var
     local.definition.variable.parameter: local.definition.parameter
     namespace: module
+    namespace.builtin: module.builtin
     type.parameter: type
     variable.other.member: variable.member
 }
