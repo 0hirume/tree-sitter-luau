@@ -284,7 +284,7 @@ def "main copy" [
 ]: nothing -> nothing {
     let sources: record = {
         helix: ($ROOT | path join queries helix)
-        mitos: ($ROOT | path join queries)
+        mitos: ($ROOT | path join queries mitos)
         neovim: ($ROOT | path join queries neovim)
     }
 
