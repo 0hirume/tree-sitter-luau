@@ -9,7 +9,8 @@
   (type_function_declaration)
 ] @function.around
 
-(function_body body: (block) @function.inside)
+(function_body
+  body: (block) @function.inside)
 
 [
   (parameter)

@@ -11,12 +11,34 @@
 ] @rainbow.scope
 
 [
-  "(" ")"
-  "[" "]"
-  "{" "}"
+  "("
+  ")"
+  "["
+  "]"
+  "{"
+  "}"
 ] @rainbow.bracket
 
-(explicit_type_arguments ["<<" ">>"] @rainbow.bracket) @rainbow.scope
-(generic_parameter_list ["<" ">"] @rainbow.bracket) @rainbow.scope
-(generic_definition_list ["<" ">"] @rainbow.bracket) @rainbow.scope
-(type_reference ["<" ">"] @rainbow.bracket) @rainbow.scope
+(explicit_type_arguments
+  [
+    "<<"
+    ">>"
+  ] @rainbow.bracket) @rainbow.scope
+
+(generic_parameter_list
+  [
+    "<"
+    ">"
+  ] @rainbow.bracket) @rainbow.scope
+
+(generic_definition_list
+  [
+    "<"
+    ">"
+  ] @rainbow.bracket) @rainbow.scope
+
+(type_reference
+  [
+    "<"
+    ">"
+  ] @rainbow.bracket) @rainbow.scope

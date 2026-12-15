@@ -6,6 +6,7 @@ const END: string = "; @end generated Roblox types"
 const CLASSES: string = "content/en-us/reference/engine/classes"
 const DATATYPES: string = "content/en-us/reference/engine/datatypes"
 const LICENSE: string = "LICENSE"
+const WIDTH: int = 100
 
 def query-targets []: nothing -> list<record<path: string, source: string>> {
     let path: path = $ROOT | path join queries highlights.scm
@@ -15,7 +16,10 @@ def query-targets []: nothing -> list<record<path: string, source: string>> {
         {path: $path, source: $source}
         {
             path: ($ROOT | path join queries neovim highlights.scm)
-            source: ($source | str replace --all "  (#is-not? local)" "")
+            source: (
+                $source
+                | str replace --all --regex '\n  \(#is-not\? local\)(\)*)' '$1'
+            )
         }
     ]
 }
@@ -31,15 +35,18 @@ def git-value [repository: path, ...arguments: string]: nothing -> string {
 }
 
 def render-names [...names: string]: nothing -> list<string> {
-    let quote: string = char dq
+    let quoted: list<string> = $names | uniq | sort | each {|name| $"(char dq)($name)(char dq)" }
 
-    $names
-    | uniq
-    | sort
-    | chunks 5
-    | each {|row|
-        let values: string = $row | each {|name| $"($quote)($name)($quote)" } | str join " "
-        $"    ($values)"
+    $quoted
+    | skip 1
+    | reduce --fold [$"    ($quoted | first)"] {|value, rows|
+        let row: string = $rows | last
+
+        if ($row | str length) + 1 + ($value | str length) <= $WIDTH {
+            $rows | drop | append $"($row) ($value)"
+        } else {
+            $rows | append $"    ($value)"
+        }
       }
 }
 
@@ -47,10 +54,11 @@ def render-types [...types: string]: nothing -> string {
     let rows: list<string> = render-names ...$types
 
     [
-        "((type_reference name: (identifier) @type.builtin)"
+        "((type_reference"
+        "  name: (identifier) @type.builtin)"
         "  (#any-of? @type.builtin"
-        ...$rows
-        "  ))"
+        ...($rows | drop)
+        $"($rows | last)))"
     ] | str join (char newline)
 }
 
@@ -59,12 +67,14 @@ def render-value-types [...types: string]: nothing -> string {
 
     [
         "(["
-        "  (field_expression table: (identifier) @type.builtin)"
-        "  (method_call_expression receiver: (identifier) @type.builtin)"
+        "  (field_expression"
+        "    table: (identifier) @type.builtin)"
+        "  (method_call_expression"
+        "    receiver: (identifier) @type.builtin)"
         "]"
         "  (#any-of? @type.builtin"
-        ...$rows
-        "  )"
+        ...($rows | drop)
+        $"($rows | last))"
         "  (#is-not? local))"
     ] | str join (char newline)
 }
@@ -94,7 +104,7 @@ def expected-query [path: path]: nothing -> string {
 
     assert (($end | length) == 2) $"expected exactly one generated end marker in ($path)"
 
-    $"($start.0?)($START)\n(generated-query)\n($END)($end.1?)"
+    $"($start.0?)($START)\n(generated-query)\n\n($END)($end.1?)"
 }
 
 def sync []: nothing -> nothing {
