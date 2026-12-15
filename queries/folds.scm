@@ -15,5 +15,8 @@
   (class_method)
   (table_constructor)
   (table_type)
+  (arguments)
+  (parameter_list)
+  (line_comment)
   (block_comment)
 ] @fold
