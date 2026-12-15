@@ -5,6 +5,7 @@ target/
 
 *.dll
 *.dylib
+*.exp
 *.a
 *.lib
 *.o
