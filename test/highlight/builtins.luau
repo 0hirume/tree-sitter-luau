@@ -1,101 +1,101 @@
 local Players = game:GetService("Players")
---              ^ variable.builtin
---                   ^ function.builtin
---                              ^ string.special
+--[[            ^ variable.builtin ]]
+--[[                 ^ function.builtin ]]
+--[[                            ^ string.special ]]
 
 Players:GetPlayers()
---      ^^^^^^^^^^ function.method.call
+--[[    ^^^^^^^^^^ function.method.call ]]
 
 consume(Players.PlayerAdded)
---              ^^^^^^^^^^^ variable.other.member
+--[[            ^^^^^^^^^^^ variable.other.member ]]
 
 print(math.abs(1), math.pi)
--- <- function.builtin
---    ^ namespace.builtin
---         ^ function.builtin
---                 ^ namespace.builtin
---                      ^ constant.builtin
+--[[ <- function.builtin ]]
+--[[  ^ namespace.builtin ]]
+--[[       ^ function.builtin ]]
+--[[               ^ namespace.builtin ]]
+--[[                    ^ constant.builtin ]]
 
 local frozen = table.freeze({})
---             ^ namespace.builtin
---                   ^ function.builtin
---                          ^ constructor
+--[[           ^ namespace.builtin ]]
+--[[                 ^ function.builtin ]]
+--[[                        ^ constructor ]]
 
 local format = print
 local formatted = string.format("%s", format)
---                ^^^^^^ namespace.builtin
+--[[              ^^^^^^ namespace.builtin ]]
 
 module.start()
--- <- variable
---     ^ function.call
+--[[ <- variable ]]
+--[[   ^ function.call ]]
 
 local handlers = {
   run = function() end,
-  -- <- function.definition
+  --[[ <- function.definition ]]
 }
 
 local part: Part? = Instance.new("Part")
---          ^^^^ type.builtin
---                  ^^^^^^^^ type.builtin
---                           ^^^ function.call
+--[[        ^^^^ type.builtin ]]
+--[[                ^^^^^^^^ type.builtin ]]
+--[[                         ^^^ function.call ]]
 
 local size = UDim2.fromOffset(0, 0)
---           ^^^^^ type.builtin
---                 ^^^^^^^^^^ function.call
+--[[         ^^^^^ type.builtin ]]
+--[[               ^^^^^^^^^^ function.call ]]
 
 local key = Enum.KeyCode.F4
---          ^^^^ type.builtin
+--[[        ^^^^ type.builtin ]]
 
 local finite = math.isfinite(1)
---             ^ namespace.builtin
---                  ^ function.builtin
+--[[           ^ namespace.builtin ]]
+--[[                ^ function.builtin ]]
 
 local wrapped = math
   .floor(1.5)
--- ^^^^^ function.builtin
+--[[^^^^ function.builtin ]]
 
 local reflected = types.singleton("string")
---                ^ namespace.builtin
---                      ^ function.builtin
+--[[              ^ namespace.builtin ]]
+--[[                    ^ function.builtin ]]
 
 local reflectedAny = types.any
---                   ^ namespace.builtin
---                         ^ constant.builtin
+--[[                 ^ namespace.builtin ]]
+--[[                       ^ constant.builtin ]]
 
 local noContent = Content.none
---                ^ type.builtin
---                        ^ constant.builtin
+--[[              ^ type.builtin ]]
+--[[                      ^ constant.builtin ]]
 
 local output = print
---             ^^^^^ function.builtin
+--[[           ^^^^^ function.builtin ]]
 
 local print = output
---    ^^^^^ variable.definition
+--[[  ^^^^^ variable.definition ]]
 
 local dataModel = game
---                ^^^^ variable.builtin
+--[[              ^^^^ variable.builtin ]]
 
 local game = dataModel
---    ^^^^ variable.definition
+--[[  ^^^^ variable.definition ]]
 
 do
   local spawn = output
   consume(spawn)
-  --      ^^^^^ variable.definition
+  --[[    ^^^^^ variable.definition ]]
   spawn()
-  -- <- variable.definition
+  --[[ <- variable.definition ]]
 end
 
 do
   const spawn = output
   consume(spawn)
-  --      ^^^^^ constant.definition
+  --[[    ^^^^^ constant.definition ]]
   spawn()
-  -- <- constant.definition
+  --[[ <- constant.definition ]]
 end
 
 do
   local UDim2 = {}
   UDim2.fromOffset(0, 0)
-  -- <- variable.definition
+  --[[ <- variable.definition ]]
 end
