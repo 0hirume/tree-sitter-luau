@@ -15,6 +15,7 @@ def main []: nothing -> nothing {
     git clone --filter=blob:none --single-branch --sparse https://github.com/Roblox/creator-docs.git $CHECKOUT
     git -C $CHECKOUT sparse-checkout set --no-cone /content/en-us/reference/engine/classes /content/en-us/reference/engine/datatypes /LICENSE
     nu scripts/queries.nu update $CHECKOUT
+    ts_query_ls format queries
     nu scripts/queries.nu check
 
     git add ...$FILES

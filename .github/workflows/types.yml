@@ -22,6 +22,10 @@ jobs:
         with:
           persist-credentials: false
 
+      - uses: jdx/mise-action@2d8d4cafcbd33be2ea37d2b6f5ad595363d1f1ca # v5.1.1
+        with:
+          install_args: github:ribru17/ts_query_ls
+
       - uses: hustcer/setup-nu@95cd3bfe252450ef7d35dd9a7ddecf3484341134 # v3.28
 
       - name: update types
