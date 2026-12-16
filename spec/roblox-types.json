@@ -1,8 +1,8 @@
 {
   "source": {
     "repository": "https://github.com/Roblox/creator-docs",
-    "revision": "06a91e64e134a0927703e2248da057b08030642d",
-    "date": "2026-12-11",
+    "revision": "84ac14c1fd079053abef91d87f83041c509e2bfa",
+    "date": "2026-12-16",
     "directories": [
       "content/en-us/reference/engine/classes",
       "content/en-us/reference/engine/datatypes"
@@ -433,6 +433,7 @@
     "PluginManagerInterface",
     "PluginMenu",
     "PluginMouse",
+    "PluginService",
     "PluginToolbar",
     "PluginToolbarButton",
     "PointLight",
