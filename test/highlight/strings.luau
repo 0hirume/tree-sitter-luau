@@ -23,9 +23,19 @@ local greeting = `hello {name}!`
 --[[                           ^ punctuation.special ]]
 
 local digits = string.match(greeting, "%d+")
+--[[           ^^^^^^ namespace.builtin ]]
+--[[                  ^^^^^ function.builtin ]]
 --[[                                   ^^^ string.regexp ]]
 
+for key, value in string.gmatch(greeting, "([%w_]+)=([^;]+)") do
+--[[              ^^^^^^ namespace.builtin ]]
+--[[                     ^^^^^^ function.builtin ]]
+--[[                                       ^^^^^^^^^^^^^^^^ string.regexp ]]
+  print(key, value)
+end
+
 local trimmed = greeting:gsub("%s+$", "")
+--[[                     ^^^^ function.method.call ]]
 --[[                           ^^^^ string.regexp ]]
 --[[                                  ^ string ]]
 

@@ -881,8 +881,8 @@
 
 ((call_expression
   function: (field_expression
-    table: (identifier) @_string
-    field: (identifier) @_method)
+    table: (identifier) @namespace.builtin
+    field: (identifier) @function.builtin)
   arguments: (arguments
     (expression_list
       .
@@ -891,26 +891,27 @@
       (string
         (quoted_string
           (string_content) @string.regexp)))))
-  (#eq? @_string "string")
-  (#any-of? @_method "find" "match" "gmatch" "gsub"))
+  (#eq? @namespace.builtin "string")
+  (#any-of? @function.builtin "find" "match" "gmatch" "gsub")
+  (#is-not? local))
 
 ((method_call_expression
-  method: (identifier) @_method
+  method: (identifier) @function.method.call
   arguments: (arguments
     (expression_list
       .
       (string
         (quoted_string
           (string_content) @string.regexp)))))
-  (#any-of? @_method "find" "match" "gmatch" "gsub"))
+  (#any-of? @function.method.call "find" "match" "gmatch" "gsub"))
 
 ((method_call_expression
-  method: (identifier) @_method
+  method: (identifier) @function.method.call
   arguments: (arguments
     (string
       (quoted_string
         (string_content) @string.regexp))))
-  (#any-of? @_method "find" "match" "gmatch" "gsub"))
+  (#any-of? @function.method.call "find" "match" "gmatch" "gsub"))
 
 ((line_comment) @keyword.directive
   (#match? @keyword.directive "^--!(strict|nonstrict|nocheck|native|nolint( .*)?|optimize [0-2])$"))
