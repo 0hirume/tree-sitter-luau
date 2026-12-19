@@ -1,8 +1,8 @@
 {
   "source": {
     "repository": "https://github.com/Roblox/creator-docs",
-    "revision": "84ac14c1fd079053abef91d87f83041c509e2bfa",
-    "date": "2026-12-16",
+    "revision": "e41b664146e83b096baa73e93625817208c64295",
+    "date": "2026-12-18",
     "directories": [
       "content/en-us/reference/engine/classes",
       "content/en-us/reference/engine/datatypes"
