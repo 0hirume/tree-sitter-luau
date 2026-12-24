@@ -3,7 +3,8 @@ cmake_minimum_required(VERSION 3.13)
 project(
     tree-sitter-luau
     VERSION "0.2.1"
-    DESCRIPTION "Tree-sitter grammar for Luau"
+    DESCRIPTION
+        "Tree-sitter grammar for Luau with Roblox syntax highlighting and queries for Neovim, Helix, and Mitos."
     HOMEPAGE_URL "https://github.com/0hirume/tree-sitter-luau"
     LANGUAGES C
 )
