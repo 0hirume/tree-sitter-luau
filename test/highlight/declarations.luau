@@ -231,8 +231,13 @@ declare extern type Frame with
   --[[                  ^^^^ variable.parameter.declaration ]]
 end
 
-declare function configure(workspace: number): ()
+declare function configure(workspace: number, class: class): ()
 --[[                       ^^^^^^^^^ variable.parameter.declaration ]]
+--[[                                                 ^^^^^ type.builtin ]]
 
 local root = workspace
 --[[         ^^^^^^^^^ variable.builtin ]]
+
+local matches = class.isa(root, Frame)
+--[[            ^^^^^ namespace.builtin ]]
+--[[                  ^^^ function.builtin ]]
