@@ -120,14 +120,6 @@
         "named": true
       },
       {
-        "type": "declare_function",
-        "named": true
-      },
-      {
-        "type": "declare_global",
-        "named": true
-      },
-      {
         "type": "do_statement",
         "named": true
       },
@@ -145,6 +137,14 @@
       },
       {
         "type": "generic_for_statement",
+        "named": true
+      },
+      {
+        "type": "global_declaration",
+        "named": true
+      },
+      {
+        "type": "global_function_declaration",
         "named": true
       },
       {
@@ -952,165 +952,6 @@
     "type": "continue_statement",
     "named": true,
     "fields": {}
-  },
-  {
-    "type": "declare_function",
-    "named": true,
-    "fields": {
-      "attributes": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "attributes",
-            "named": true
-          }
-        ]
-      },
-      "generics": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "generic_parameter_list",
-            "named": true
-          }
-        ]
-      },
-      "name": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "identifier",
-            "named": true
-          }
-        ]
-      },
-      "parameters": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "declare_parameter_list",
-            "named": true
-          }
-        ]
-      },
-      "return_type": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "_type",
-            "named": true
-          },
-          {
-            "type": "generic_type_pack",
-            "named": true
-          },
-          {
-            "type": "type_pack",
-            "named": true
-          },
-          {
-            "type": "variadic_type_pack",
-            "named": true
-          }
-        ]
-      }
-    }
-  },
-  {
-    "type": "declare_global",
-    "named": true,
-    "fields": {
-      "name": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "identifier",
-            "named": true
-          }
-        ]
-      },
-      "type": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "_type",
-            "named": true
-          }
-        ]
-      }
-    }
-  },
-  {
-    "type": "declare_parameter",
-    "named": true,
-    "fields": {
-      "name": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "identifier",
-            "named": true
-          }
-        ]
-      },
-      "type": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "_type",
-            "named": true
-          }
-        ]
-      }
-    }
-  },
-  {
-    "type": "declare_parameter_list",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "declare_parameter",
-          "named": true
-        },
-        {
-          "type": "declare_variadic_parameter",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "declare_variadic_parameter",
-    "named": true,
-    "fields": {
-      "type": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "_type",
-            "named": true
-          },
-          {
-            "type": "generic_type_pack",
-            "named": true
-          }
-        ]
-      }
-    }
   },
   {
     "type": "do_statement",
@@ -1959,6 +1800,100 @@
         "types": [
           {
             "type": "identifier",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "global_declaration",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "type": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "_type",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "global_function_declaration",
+    "named": true,
+    "fields": {
+      "attributes": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "attributes",
+            "named": true
+          }
+        ]
+      },
+      "generics": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "generic_parameter_list",
+            "named": true
+          }
+        ]
+      },
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "parameters": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "parameter_list",
+            "named": true
+          }
+        ]
+      },
+      "return_type": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "_type",
+            "named": true
+          },
+          {
+            "type": "generic_type_pack",
+            "named": true
+          },
+          {
+            "type": "type_pack",
+            "named": true
+          },
+          {
+            "type": "variadic_type_pack",
             "named": true
           }
         ]

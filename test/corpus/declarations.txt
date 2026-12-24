@@ -10,25 +10,25 @@ declare function pack<T...>(...: T...): T...
 ---
 
 (source_file
-  (declare_global
+  (global_declaration
     (identifier)
     (type_reference
       (identifier)))
-  (declare_function
+  (global_function_declaration
     (identifier)
     (generic_parameter_list
       (generic_type
         (identifier))
       (generic_type
         (identifier)))
-    (declare_parameter_list
-      (declare_parameter
+    (parameter_list
+      (parameter
         (identifier)
         (table_type
           (array_type
             (type_reference
               (identifier)))))
-      (declare_parameter
+      (parameter
         (identifier)
         (function_type
           (function_type_parameters
@@ -41,18 +41,18 @@ declare function pack<T...>(...: T...): T...
       (array_type
         (type_reference
           (identifier)))))
-  (declare_function
+  (global_function_declaration
     (identifier)
     (generic_parameter_list
       (generic_type_pack
         (identifier)))
-    (declare_parameter_list
-      (declare_variadic_parameter
+    (parameter_list
+      (variadic_parameter
         (generic_type_pack
           (identifier))))
     (generic_type_pack
       (identifier)))
-  (declare_function
+  (global_function_declaration
     (attributes
       (attribute
         (identifier)))
@@ -60,12 +60,12 @@ declare function pack<T...>(...: T...): T...
     (generic_parameter_list
       (generic_type
         (identifier)))
-    (declare_parameter_list
-      (declare_parameter
+    (parameter_list
+      (parameter
         (identifier)
         (type_reference
           (identifier)))
-      (declare_parameter
+      (parameter
         (identifier)
         (optional_type
           (type_reference
@@ -95,15 +95,15 @@ declare function forward<A..., R...>(value: (A...) -> R...): (A...) -> R...
           (variadic_type_pack
             (type_reference
               (identifier)))))))
-  (declare_function
+  (global_function_declaration
     (identifier)
     (generic_parameter_list
       (generic_type_pack
         (identifier))
       (generic_type_pack
         (identifier)))
-    (declare_parameter_list
-      (declare_parameter
+    (parameter_list
+      (parameter
         (identifier)
         (function_type
           (function_type_parameters
@@ -178,7 +178,7 @@ declare bit32: {
 ---
 
 (source_file
-  (declare_global
+  (global_declaration
     (identifier)
     (table_type
       (property_type

@@ -3,7 +3,7 @@
   (local_function_declaration)
   (const_function_declaration)
   (function_expression)
-  (declare_function)
+  (global_function_declaration)
   (extern_method)
   (class_method)
   (type_function_declaration)
@@ -15,8 +15,6 @@
 [
   (parameter)
   (variadic_parameter)
-  (declare_parameter)
-  (declare_variadic_parameter)
   (function_type_parameter)
 ] @parameter.inside @parameter.around
 

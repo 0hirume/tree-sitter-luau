@@ -18,7 +18,6 @@
   (literal_table)
   (arguments)
   (parameter_list)
-  (declare_parameter_list)
   (function_type_parameters)
 ] @indent
 

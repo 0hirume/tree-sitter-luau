@@ -4,7 +4,6 @@
   (field_expression)
   (parameter_list)
   (function_type_parameters)
-  (declare_parameter_list)
   (arguments)
   (parenthesized_type)
   (type_pack)

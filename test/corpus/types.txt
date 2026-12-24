@@ -154,7 +154,7 @@ declare function points(...: Vector3): ...Vector3
 ---
 
 (source_file
-  (declare_global
+  (global_declaration
     (identifier)
     (table_type
       (property_type
@@ -213,10 +213,10 @@ declare function points(...: Vector3): ...Vector3
             (identifier))))
       (type_reference
         (identifier))))
-  (declare_function
+  (global_function_declaration
     (identifier)
-    (declare_parameter_list
-      (declare_variadic_parameter
+    (parameter_list
+      (variadic_parameter
         (type_reference
           (identifier))))
     (variadic_type_pack

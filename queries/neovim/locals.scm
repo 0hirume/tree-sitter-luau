@@ -46,9 +46,6 @@
 (parameter
   name: (identifier) @local.definition @local.definition.parameter)
 
-(declare_parameter
-  name: (identifier) @local.definition @local.definition.parameter)
-
 (local_function_declaration
   name: (identifier) @local.definition @local.definition.function)
 

@@ -67,9 +67,6 @@
 (variadic_parameter
   "..." @variable.builtin)
 
-(declare_variadic_parameter
-  "..." @variable.builtin)
-
 (attribute
   name: (identifier) @attribute)
 
@@ -271,8 +268,15 @@
 (parameter
   name: (identifier) @variable.parameter)
 
-(declare_parameter
-  name: (identifier) @variable.parameter)
+(global_function_declaration
+  parameters: (parameter_list
+    (parameter
+      name: (identifier) @variable.parameter)))
+
+(extern_method
+  parameters: (parameter_list
+    (parameter
+      name: (identifier) @variable.parameter)))
 
 (function_type_parameter
   name: (identifier) @variable.parameter)
@@ -300,7 +304,7 @@
 (type_function_declaration
   name: (identifier) @type)
 
-(declare_function
+(global_function_declaration
   name: (identifier) @function)
 
 (extern_method

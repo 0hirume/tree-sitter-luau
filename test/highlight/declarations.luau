@@ -225,3 +225,8 @@ function Account:deposit(amount, ...)
   --[[ <- keyword.control.conditional ]]
 end
 --[[ <- keyword.function ]]
+
+declare extern type Frame with
+  function resize(self, size: number): ()
+  --[[                  ^^^^ variable.parameter.declaration ]]
+end

@@ -22,10 +22,10 @@
 (class_method
   name: (identifier) @name) @definition.method
 
-(declare_function
+(global_function_declaration
   name: (identifier) @name) @definition.function
 
-(declare_global
+(global_declaration
   name: (identifier) @name) @definition.variable
 
 (extern_type_declaration

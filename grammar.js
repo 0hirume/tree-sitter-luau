@@ -168,8 +168,8 @@ module.exports = grammar({
         $.class_declaration,
         $.type_alias_declaration,
         $.type_function_declaration,
-        $.declare_global,
-        $.declare_function,
+        $.global_declaration,
+        $.global_function_declaration,
         $.extern_type_declaration,
         $.do_statement,
         $.while_statement,
@@ -892,26 +892,25 @@ module.exports = grammar({
         ),
       ),
 
-    declare_global: ($) =>
+    global_declaration: ($) =>
       seq("declare", field("name", $._identifier), ":", field("type", $._type)),
 
-    declare_function: ($) =>
+    global_function_declaration: ($) =>
       seq(
         optional(field("attributes", $.attributes)),
         "declare",
         "function",
         field("name", $._identifier),
         optional(field("generics", $.generic_parameter_list)),
-        field("parameters", $.declare_parameter_list),
+        field("parameters", alias($._declared_parameter_list, $.parameter_list)),
         optional(seq(":", field("return_type", $._return_type))),
       ),
 
-    declare_parameter_list: ($) =>
-      seq("(", optional(parameterTail($.declare_parameter, $.declare_variadic_parameter)), ")"),
+    _declared_parameter_list: ($) => seq("(", optional(declaredParameters($)), ")"),
 
-    declare_parameter: ($) => seq(field("name", $._identifier), ":", field("type", $._type)),
+    _declared_parameter: ($) => seq(field("name", $._identifier), ":", field("type", $._type)),
 
-    declare_variadic_parameter: ($) =>
+    _declared_variadic_parameter: ($) =>
       seq("...", ":", field("type", choice($._type, $.generic_type_pack))),
 
     extern_type_declaration: ($) =>
@@ -947,15 +946,7 @@ module.exports = grammar({
       seq(
         "(",
         alias($._self_parameter, $.parameter),
-        optional(
-          seq(
-            ",",
-            parameterTail(
-              alias($.declare_parameter, $.parameter),
-              alias($.declare_variadic_parameter, $.variadic_parameter),
-            ),
-          ),
-        ),
+        optional(seq(",", declaredParameters($))),
         ")",
       ),
 
@@ -1054,6 +1045,13 @@ function functionBody($, parameters) {
 
 function parameterTail(parameter, variadic) {
   return choice(commaSep1(parameter), seq(commaSep1(parameter), ",", variadic), variadic);
+}
+
+function declaredParameters($) {
+  return parameterTail(
+    alias($._declared_parameter, $.parameter),
+    alias($._declared_variadic_parameter, $.variadic_parameter),
+  );
 }
 
 function property($) {

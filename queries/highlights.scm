@@ -70,9 +70,6 @@
 (variadic_parameter
   "..." @variable.builtin)
 
-(declare_variadic_parameter
-  "..." @variable.builtin)
-
 (attribute
   name: (identifier) @attribute)
 
@@ -282,8 +279,15 @@
   name: (identifier) @comment.unused)
   (#match? @comment.unused "^_"))
 
-(declare_parameter
-  name: (identifier) @variable.parameter.declaration)
+(global_function_declaration
+  parameters: (parameter_list
+    (parameter
+      name: (identifier) @variable.parameter.declaration)))
+
+(extern_method
+  parameters: (parameter_list
+    (parameter
+      name: (identifier) @variable.parameter.declaration)))
 
 (function_type_parameter
   name: (identifier) @variable.parameter.declaration)
@@ -321,7 +325,7 @@
   "export"
   name: (identifier) @type.public.definition)
 
-(declare_function
+(global_function_declaration
   name: (identifier) @function.declaration)
 
 (extern_method
@@ -388,7 +392,7 @@
 ]
   (#eq? @_attribute "deprecated"))
 
-((declare_function
+((global_function_declaration
   attributes: (attributes
     [
       (attribute

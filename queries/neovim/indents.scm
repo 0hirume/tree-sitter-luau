@@ -13,7 +13,6 @@
   (literal_table)
   (arguments)
   (parameter_list)
-  (declare_parameter_list)
   (function_type_parameters)
   (return_statement)
   (method_call_expression)
