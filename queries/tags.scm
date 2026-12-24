@@ -1,14 +1,6 @@
 (function_declaration
   name: (function_name
-    name: (identifier) @name)) @definition.function
-
-(function_declaration
-  name: (function_name
-    field: (identifier) @name)) @definition.function
-
-(function_declaration
-  name: (function_name
-    method: (identifier) @name)) @definition.function
+    (identifier) @name .)) @definition.function
 
 (local_function_declaration
   name: (identifier) @name) @definition.function
@@ -51,7 +43,11 @@
     (function_expression))) @definition.function
 
 (call_expression
-  function: (identifier) @name) @reference.call
+  function: [
+    (identifier) @name
+    (field_expression
+      field: (identifier) @name)
+  ]) @reference.call
 
 (method_call_expression
   method: (identifier) @name) @reference.call
