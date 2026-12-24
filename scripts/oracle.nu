@@ -91,7 +91,7 @@ def report [kind: string]: list<string> -> bool {
 def main []: nothing -> nothing {
     $env.CC = "clang"
 
-    assert ($REFERENCE | path exists) "Oracle submodule is missing; run `git submodule update --init`"
+    assert ($REFERENCE | path exists) "Oracle submodule is missing; run `git submodule update --init --checkout`"
 
     let directory: path = mktemp --directory
     let inputs: list<record> = entries

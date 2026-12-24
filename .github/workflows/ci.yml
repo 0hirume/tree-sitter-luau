@@ -55,7 +55,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          submodules: recursive
 
       - uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
 
@@ -65,6 +64,7 @@ jobs:
         env:
           CC: clang
         run: |
+          git submodule update --init --checkout
           nu scripts/oracle.nu
           nu scripts/queries.nu check
           tree-sitter build
