@@ -8,7 +8,7 @@
     "time" "tonumber" "tostring" "type" "typeof" "unpack" "UserSettings" "version" "warn" "xpcall"))
 
 ((identifier) @variable.builtin
-  (#any-of? @variable.builtin "_VERSION" "game" "plugin" "script" "workspace"))
+  (#any-of? @variable.builtin "_VERSION" "game" "plugin" "script" "shared" "workspace"))
 
 ((identifier) @module.builtin
   (#any-of? @module.builtin
@@ -432,10 +432,11 @@
 ((call_expression
   function: (identifier) @function.builtin)
   (#any-of? @function.builtin
-    "assert" "collectgarbage" "elapsedTime" "error" "gcinfo" "getfenv" "getmetatable" "ipairs"
-    "loadstring" "next" "newproxy" "pairs" "pcall" "PluginManager" "print" "printidentity"
-    "rawequal" "rawget" "rawlen" "rawset" "require" "select" "setfenv" "setmetatable" "spawn" "tick"
-    "time" "tonumber" "tostring" "type" "typeof" "unpack" "UserSettings" "version" "warn" "xpcall"))
+    "assert" "collectgarbage" "DebuggerManager" "delay" "elapsedTime" "error" "gcinfo" "getfenv"
+    "getmetatable" "ipairs" "loadstring" "next" "newproxy" "pairs" "pcall" "PluginManager" "print"
+    "printidentity" "rawequal" "rawget" "rawlen" "rawset" "require" "select" "setfenv"
+    "setmetatable" "settings" "spawn" "stats" "tick" "time" "tonumber" "tostring" "type" "typeof"
+    "unpack" "UserSettings" "version" "wait" "warn" "xpcall"))
 
 ((field_expression
   table: (identifier) @module.builtin
@@ -457,8 +458,8 @@
   field: (identifier) @function.builtin)
   (#eq? @module.builtin "debug")
   (#any-of? @function.builtin
-    "info" "traceback" "profilebegin" "profileend" "resetmemorycategory" "setmemorycategory"
-    "dumpcodesize"))
+    "info" "traceback" "profilebegin" "profileend" "getmemorycategory" "resetmemorycategory"
+    "setmemorycategory" "dumpcodesize"))
 
 ((field_expression
   table: (identifier) @module.builtin

@@ -94,6 +94,24 @@ do
   --[[ <- constant.definition ]]
 end
 
+wait(1)
+--[[ <- function.builtin ]]
+
+local studio = settings()
+--[[           ^^^^^^^^ function.builtin ]]
+
+local value = shared.value
+--[[          ^^^^^^ variable.builtin ]]
+
+local category = debug.getmemorycategory()
+--[[                   ^^^^^^^^^^^^^^^^^ function.builtin ]]
+
+do
+  local settings = {}
+  consume(settings.theme)
+  --[[    ^^^^^^^^ variable.definition ]]
+end
+
 do
   local UDim2 = {}
   UDim2.fromOffset(0, 0)
