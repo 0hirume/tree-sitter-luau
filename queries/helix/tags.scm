@@ -1,1 +1,53 @@
-../tags.scm
+(function_declaration
+  name: (function_name
+    (identifier) @name .)) @definition.function
+
+(local_function_declaration
+  name: (identifier) @name) @definition.function
+
+(const_function_declaration
+  name: (identifier) @name) @definition.function
+
+(type_function_declaration
+  name: (identifier) @name) @definition.type
+
+(class_method
+  name: (identifier) @name) @definition.method
+
+(global_function_declaration
+  name: (identifier) @name) @definition.function
+
+(global_declaration
+  name: (identifier) @name) @definition.variable
+
+(extern_type_declaration
+  name: (identifier) @name) @definition.type
+
+(extern_method
+  name: (identifier) @name) @definition.method
+
+(class_declaration
+  name: (identifier) @name) @definition.class
+
+(type_alias_declaration
+  name: (identifier) @name) @definition.type
+
+(assignment_statement
+  left: (assignment_target_list
+    [
+      (identifier) @name
+      (field_expression
+        field: (identifier) @name)
+    ])
+  right: (expression_list
+    (function_expression))) @definition.function
+
+(call_expression
+  function: [
+    (identifier) @name
+    (field_expression
+      field: (identifier) @name)
+  ]) @reference.call
+
+(method_call_expression
+  method: (identifier) @name) @reference.call

@@ -6,6 +6,30 @@ const END: string = "; @end generated Roblox types"
 const CLASSES: string = "content/en-us/reference/engine/classes"
 const DATATYPES: string = "content/en-us/reference/engine/datatypes"
 const WIDTH: int = 100
+
+const EDITORS: record = {
+    helix: [
+        highlights
+        indents
+        injections
+        locals
+        rainbows
+        tags
+        textobjects
+    ]
+    mitos: [
+        folds
+        highlights
+        indents
+        injections
+        locals
+        rainbows
+        tags
+        textobjects
+    ]
+    neovim: [folds highlights injections locals textobjects]
+}
+
 const HELIX_REFINEMENTS: list<string> = [unused]
 
 const NEOVIM_REFINEMENTS: list<string> = [
@@ -44,24 +68,48 @@ const NEOVIM_CAPTURES: record = {
 }
 
 def query-targets []: nothing -> list<record<path: string, source: string>> {
-    let path: path = $ROOT | path join queries highlights.scm
-    let source: string = expected-query $path
+    let directory: path = $ROOT | path join queries
+    let path: path = $directory | path join highlights.scm
+    let highlights: string = expected-query $path
+
+    let editors: list<record<path: string, source: string>> = (
+        $EDITORS
+        | items {|editor, names|
+            $names
+            | each {|name|
+                let source: string = if $name == highlights {
+                    $highlights
+                } else {
+                    open --raw ($directory | path join $"($name).scm")
+                }
+
+                {
+                    path: ($directory | path join $editor $"($name).scm")
+                    source: ($source | editor-query $editor)
+                }
+              }
+          }
+        | flatten
+    )
 
     [
-        {path: $path, source: $source}
-        {
-            path: ($ROOT | path join queries helix highlights.scm)
-            source: ($source | drop-refinements ...$HELIX_REFINEMENTS)
-        }
-        {
-            path: ($ROOT | path join queries neovim highlights.scm)
-            source: ($source | neovim-query)
-        }
-        {
-            path: ($ROOT | path join queries neovim locals.scm)
-            source: (open --raw ($ROOT | path join queries locals.scm) | neovim-query)
-        }
+        {path: $path, source: $highlights}
+        ...$editors
     ]
+}
+
+def editor-query [editor: string]: string -> string {
+    let query: string = $in
+
+    match $editor {
+        helix => {
+            $query | drop-refinements ...$HELIX_REFINEMENTS
+        }
+        neovim => {
+            $query | neovim-query
+        }
+        _ => $query
+    }
 }
 
 def capture-names []: string -> list<string> {
