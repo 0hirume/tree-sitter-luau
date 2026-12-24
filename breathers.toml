@@ -1,1 +1,1 @@
-exclude = ["test", "vendor", "/build/", "src/parser.c", "/src/tree_sitter/"]
+exclude = ["test", "/build/", "src/parser.c", "/src/tree_sitter/"]

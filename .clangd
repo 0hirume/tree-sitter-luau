@@ -4,7 +4,7 @@ CompileFlags:
   Add: [-xc, -std=c11]
 ---
 If:
-  PathMatch: [src/parser\.c, src/tree_sitter/.*, test/upstream/.*]
+  PathMatch: [src/parser\.c, src/tree_sitter/.*]
 Index:
   Background: Skip
 Diagnostics:
