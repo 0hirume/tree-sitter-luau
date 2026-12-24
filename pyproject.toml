@@ -1,0 +1,29 @@
+[project]
+name = "tree-sitter-luau"
+version = "0.2.1"
+description = "Tree-sitter grammar for Luau with Roblox syntax highlighting and queries for Neovim, Helix, and Mitos."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{ name = "ohirume", email = "0uhirume@gmail.com" }]
+keywords = ["incremental", "luau", "parsing", "tree-sitter"]
+classifiers = [
+  "Intended Audience :: Developers",
+  "Topic :: Software Development :: Compilers",
+  "Topic :: Text Processing :: Linguistic",
+  "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/0hirume/tree-sitter-luau"
+
+[project.optional-dependencies]
+core = ["tree-sitter~=0.24"]
+
+[build-system]
+requires = ["setuptools>=77.0.3", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.cibuildwheel]
+build = "cp310-*"
+build-frontend = "build"

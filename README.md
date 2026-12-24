@@ -48,6 +48,21 @@ Fetch and build the grammar, then copy your editor's `.scm` files from the fetch
 | [Helix](https://docs.helix-editor.com/languages.html#tree-sitter-grammar-configuration) | `hx --grammar fetch` then `hx --grammar build` | [queries/helix](queries/helix) |
 | [Mitos](https://mitos.computer/docs/configuration#languagestoml-reference)              | `ms --grammar fetch` then `ms --grammar build` | [queries/mitos](queries/mitos) |
 
+## Bindings
+
+Install the bindings from this repository. The `tree-sitter-luau` packages on crates.io, npm, and PyPI are a [different grammar](https://github.com/tree-sitter-grammars/tree-sitter-luau).
+
+| Language   | Install                                                                                |
+| ---------- | -------------------------------------------------------------------------------------- |
+| Rust       | `cargo add tree-sitter-luau --git https://github.com/0hirume/tree-sitter-luau`         |
+| JavaScript | `bun add --trust github:0hirume/tree-sitter-luau`                                      |
+| Python     | `uv add git+https://github.com/0hirume/tree-sitter-luau`                               |
+| Go         | `go get github.com/0hirume/tree-sitter-luau@main`                                      |
+| Swift      | `.package(url: "https://github.com/0hirume/tree-sitter-luau", branch: "main")`         |
+| C          | `cmake -S . -B build && cmake --build build && cmake --install build`, from a checkout |
+
+The Rust, JavaScript, and Python bindings also export the highlight, injection, locals, and tags queries.
+
 ## License
 
 [MIT](LICENSE)

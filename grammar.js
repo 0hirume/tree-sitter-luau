@@ -83,7 +83,7 @@ const BINARY_OPERATORS = [
   ["^", PREC.POWER, "right"],
 ];
 
-module.exports = grammar({
+export default grammar({
   name: "luau",
 
   extras: ($) => [/[ \t\v\f\r\n]/, $.line_comment, $.block_comment],

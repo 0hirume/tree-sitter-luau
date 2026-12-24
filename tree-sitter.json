@@ -26,8 +26,5 @@
     "links": {
       "repository": "https://github.com/0hirume/tree-sitter-luau"
     }
-  },
-  "bindings": {
-    "c": true
   }
 }

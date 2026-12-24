@@ -1,7 +1,13 @@
+.build/
 .cache/
+.venv/
+__pycache__/
 build/
+dist/
 node_modules/
+prebuilds/
 target/
+*.egg-info/
 
 *.dll
 *.dylib
