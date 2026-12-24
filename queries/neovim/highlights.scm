@@ -429,6 +429,204 @@
     "any" "boolean" "buffer" "class" "never" "nil" "number" "object" "string" "thread" "unknown"
     "vector"))
 
+((call_expression
+  function: (identifier) @function.builtin)
+  (#any-of? @function.builtin
+    "assert" "collectgarbage" "elapsedTime" "error" "gcinfo" "getfenv" "getmetatable" "ipairs"
+    "loadstring" "next" "newproxy" "pairs" "pcall" "PluginManager" "print" "printidentity"
+    "rawequal" "rawget" "rawlen" "rawset" "require" "select" "setfenv" "setmetatable" "spawn" "tick"
+    "time" "tonumber" "tostring" "type" "typeof" "unpack" "UserSettings" "version" "warn" "xpcall"))
+
+((field_expression
+  table: (identifier) @module.builtin
+  field: (identifier) @function.builtin)
+  (#eq? @module.builtin "bit32")
+  (#any-of? @function.builtin
+    "arshift" "lrotate" "lshift" "replace" "rrotate" "rshift" "btest" "bxor" "band" "bnot" "bor"
+    "countlz" "countrz" "extract" "byteswap"))
+
+((field_expression
+  table: (identifier) @module.builtin
+  field: (identifier) @function.builtin)
+  (#eq? @module.builtin "coroutine")
+  (#any-of? @function.builtin
+    "close" "create" "finally" "isyieldable" "resume" "running" "status" "wrap" "yield"))
+
+((field_expression
+  table: (identifier) @module.builtin
+  field: (identifier) @function.builtin)
+  (#eq? @module.builtin "debug")
+  (#any-of? @function.builtin
+    "info" "traceback" "profilebegin" "profileend" "resetmemorycategory" "setmemorycategory"
+    "dumpcodesize"))
+
+((field_expression
+  table: (identifier) @module.builtin
+  field: (identifier) @function.builtin)
+  (#eq? @module.builtin "math")
+  (#any-of? @function.builtin
+    "abs" "acos" "asin" "atan" "atan2" "ceil" "clamp" "cos" "cosh" "deg" "exp" "floor" "fmod"
+    "frexp" "isfinite" "isinf" "isnan" "ldexp" "lerp" "log" "log10" "map" "max" "min" "modf" "noise"
+    "pow" "rad" "random" "randomseed" "round" "sign" "sin" "sinh" "sqrt" "tan" "tanh"))
+
+((field_expression
+  table: (identifier) @module.builtin
+  field: (identifier) @constant.builtin)
+  (#eq? @module.builtin "math")
+  (#any-of? @constant.builtin "e" "huge" "nan" "phi" "pi" "sqrt2" "tau"))
+
+((field_expression
+  table: (identifier) @module.builtin
+  field: (identifier) @function.builtin)
+  (#eq? @module.builtin "os")
+  (#any-of? @function.builtin "clock" "date" "difftime" "time"))
+
+((field_expression
+  table: (identifier) @module.builtin
+  field: (identifier) @function.builtin)
+  (#eq? @module.builtin "string")
+  (#any-of? @function.builtin
+    "byte" "char" "find" "format" "gmatch" "gsub" "len" "lower" "match" "pack" "packsize" "rep"
+    "reverse" "split" "sub" "unpack" "upper"))
+
+((field_expression
+  table: (identifier) @module.builtin
+  field: (identifier) @function.builtin)
+  (#eq? @module.builtin "table")
+  (#any-of? @function.builtin
+    "create" "clear" "clone" "concat" "foreach" "foreachi" "find" "freeze" "getn" "insert"
+    "isfrozen" "maxn" "move" "pack" "remove" "sort" "unpack"))
+
+((field_expression
+  table: (identifier) @module.builtin
+  field: (identifier) @function.builtin)
+  (#eq? @module.builtin "task")
+  (#any-of? @function.builtin "cancel" "defer" "delay" "synchronize" "desynchronize" "spawn" "wait"))
+
+((field_expression
+  table: (identifier) @module.builtin
+  field: (identifier) @function.builtin)
+  (#eq? @module.builtin "utf8")
+  (#any-of? @function.builtin
+    "char" "codepoint" "codes" "graphemes" "len" "offset" "nfcnormalize" "nfdnormalize"))
+
+((field_expression
+  table: (identifier) @module.builtin
+  field: (identifier) @constant.builtin)
+  (#eq? @module.builtin "utf8")
+  (#eq? @constant.builtin "charpattern"))
+
+((field_expression
+  table: (identifier) @module.builtin
+  field: (identifier) @function.builtin)
+  (#eq? @module.builtin "buffer")
+  (#any-of? @function.builtin
+    "create" "fromstring" "tostring" "len" "copy" "fill" "readbits" "writebits" "readi8" "readu8"
+    "readi16" "readu16" "readi32" "readu32" "readf32" "readf64" "writei8" "writeu8" "writei16"
+    "writeu16" "writei32" "writeu32" "writef32" "writef64" "readstring" "writestring"
+    "readvectorf32x2" "readvectorf32x3" "writevectorf32x2" "writevectorf32x3"))
+
+((field_expression
+  table: (identifier) @module.builtin
+  field: (identifier) @function.builtin)
+  (#eq? @module.builtin "vector")
+  (#any-of? @function.builtin
+    "create" "magnitude" "normalize" "cross" "dot" "angle" "floor" "ceil" "abs" "sign" "clamp" "max"
+    "min" "lerp"))
+
+((field_expression
+  table: (identifier) @module.builtin
+  field: (identifier) @constant.builtin)
+  (#eq? @module.builtin "vector")
+  (#any-of? @constant.builtin "zero" "one"))
+
+((field_expression
+  table: (identifier) @module.builtin
+  field: (identifier) @function.builtin)
+  (#eq? @module.builtin "class")
+  (#any-of? @function.builtin "isa" "classof"))
+
+((field_expression
+  table: (identifier) @module.builtin
+  field: (identifier) @function.builtin)
+  (#eq? @module.builtin "types")
+  (#any-of? @function.builtin
+    "singleton" "negationof" "unionof" "intersectionof" "newtable" "newfunction" "copy" "generic"
+    "optional"))
+
+((field_expression
+  table: (identifier) @module.builtin
+  field: (identifier) @constant.builtin)
+  (#eq? @module.builtin "types")
+  (#any-of? @constant.builtin "any" "unknown" "never" "boolean" "buffer" "number" "string" "thread"))
+
+([
+  (field_expression
+    table: (identifier) @module.builtin)
+  (method_call_expression
+    receiver: (identifier) @module.builtin)
+]
+  (#eq? @module.builtin "Content"))
+
+((field_expression
+  table: (identifier) @module.builtin
+  field: (identifier) @function.builtin)
+  (#eq? @module.builtin "Content")
+  (#any-of? @function.builtin "fromUri" "fromAssetId" "fromObject"))
+
+((field_expression
+  table: (identifier) @module.builtin
+  field: (identifier) @constant.builtin)
+  (#eq? @module.builtin "Content")
+  (#eq? @constant.builtin "none"))
+
+((method_call_expression
+  receiver: (identifier) @variable.builtin
+  method: (identifier) @function.builtin
+  arguments: (arguments
+    (expression_list
+      .
+      (string
+        (quoted_string) @string.special))))
+  (#eq? @variable.builtin "game")
+  (#eq? @function.builtin "GetService"))
+
+((call_expression
+  function: (field_expression
+    table: (identifier) @module.builtin
+    field: (identifier) @function.builtin)
+  arguments: (arguments
+    (expression_list
+      .
+      (_)
+      .
+      (string
+        (quoted_string
+          (string_content) @string.regexp)))))
+  (#eq? @module.builtin "string")
+  (#any-of? @function.builtin "find" "match" "gmatch" "gsub"))
+
+((method_call_expression
+  method: (identifier) @function.method.call
+  arguments: (arguments
+    (expression_list
+      .
+      (string
+        (quoted_string
+          (string_content) @string.regexp)))))
+  (#any-of? @function.method.call "find" "match" "gmatch" "gsub"))
+
+((method_call_expression
+  method: (identifier) @function.method.call
+  arguments: (arguments
+    (string
+      (quoted_string
+        (string_content) @string.regexp))))
+  (#any-of? @function.method.call "find" "match" "gmatch" "gsub"))
+
+((line_comment) @keyword.directive
+  (#match? @keyword.directive "^--!(strict|nonstrict|nocheck|native|nolint( .*)?|optimize [0-2])$"))
+
 ; @generated by scripts/queries.nu; do not edit below.
 ; Source: Roblox/creator-docs 84ac14c1fd079053abef91d87f83041c509e2bfa 2026-12-16
 ((type_reference
@@ -576,200 +774,9 @@
 ]
   (#any-of? @module.builtin
     "Axes" "BrickColor" "CFrame" "CatalogSearchParams" "Color3" "ColorSequence"
-    "ColorSequenceKeypoint" "Content" "DateTime" "DockWidgetPluginGuiInfo" "Enum" "Faces"
-    "FloatCurveKey" "Font" "Instance" "InstanceHandle" "NumberRange" "NumberSequence"
-    "NumberSequenceKeypoint" "OverlapParams" "Path2DControlPoint" "PathWaypoint"
-    "PhysicalProperties" "Random" "Ray" "RaycastParams" "Rect" "Region3" "Region3int16"
-    "RotationCurveKey" "SecurityCapabilities" "SharedTable" "TweenInfo" "UDim" "UDim2" "User"
-    "ValueCurveKey" "Vector2" "Vector2int16" "Vector3" "Vector3int16"))
-
-; @end generated Roblox types
-((call_expression
-  function: (identifier) @function.builtin)
-  (#any-of? @function.builtin
-    "assert" "collectgarbage" "elapsedTime" "error" "gcinfo" "getfenv" "getmetatable" "ipairs"
-    "loadstring" "next" "newproxy" "pairs" "pcall" "PluginManager" "print" "printidentity"
-    "rawequal" "rawget" "rawlen" "rawset" "require" "select" "setfenv" "setmetatable" "spawn" "tick"
-    "time" "tonumber" "tostring" "type" "typeof" "unpack" "UserSettings" "version" "warn" "xpcall"))
-
-((field_expression
-  table: (identifier) @module.builtin
-  field: (identifier) @function.builtin)
-  (#eq? @module.builtin "bit32")
-  (#any-of? @function.builtin
-    "arshift" "lrotate" "lshift" "replace" "rrotate" "rshift" "btest" "bxor" "band" "bnot" "bor"
-    "countlz" "countrz" "extract" "byteswap"))
-
-((field_expression
-  table: (identifier) @module.builtin
-  field: (identifier) @function.builtin)
-  (#eq? @module.builtin "coroutine")
-  (#any-of? @function.builtin
-    "close" "create" "finally" "isyieldable" "resume" "running" "status" "wrap" "yield"))
-
-((field_expression
-  table: (identifier) @module.builtin
-  field: (identifier) @function.builtin)
-  (#eq? @module.builtin "debug")
-  (#any-of? @function.builtin
-    "info" "traceback" "profilebegin" "profileend" "resetmemorycategory" "setmemorycategory"
-    "dumpcodesize"))
-
-((field_expression
-  table: (identifier) @module.builtin
-  field: (identifier) @function.builtin)
-  (#eq? @module.builtin "math")
-  (#any-of? @function.builtin
-    "abs" "acos" "asin" "atan" "atan2" "ceil" "clamp" "cos" "cosh" "deg" "exp" "floor" "fmod"
-    "frexp" "isfinite" "isinf" "isnan" "ldexp" "lerp" "log" "log10" "map" "max" "min" "modf" "noise"
-    "pow" "rad" "random" "randomseed" "round" "sign" "sin" "sinh" "sqrt" "tan" "tanh"))
-
-((field_expression
-  table: (identifier) @module.builtin
-  field: (identifier) @constant.builtin)
-  (#eq? @module.builtin "math")
-  (#any-of? @constant.builtin "e" "huge" "nan" "phi" "pi" "sqrt2" "tau"))
-
-((field_expression
-  table: (identifier) @module.builtin
-  field: (identifier) @function.builtin)
-  (#eq? @module.builtin "os")
-  (#any-of? @function.builtin "clock" "date" "difftime" "time"))
-
-((field_expression
-  table: (identifier) @module.builtin
-  field: (identifier) @function.builtin)
-  (#eq? @module.builtin "string")
-  (#any-of? @function.builtin
-    "byte" "char" "find" "format" "gmatch" "gsub" "len" "lower" "match" "pack" "packsize" "rep"
-    "reverse" "split" "sub" "unpack" "upper"))
-
-((field_expression
-  table: (identifier) @module.builtin
-  field: (identifier) @function.builtin)
-  (#eq? @module.builtin "table")
-  (#any-of? @function.builtin
-    "create" "clear" "clone" "concat" "foreach" "foreachi" "find" "freeze" "getn" "insert"
-    "isfrozen" "maxn" "move" "pack" "remove" "sort" "unpack"))
-
-((field_expression
-  table: (identifier) @module.builtin
-  field: (identifier) @function.builtin)
-  (#eq? @module.builtin "task")
-  (#any-of? @function.builtin "cancel" "defer" "delay" "synchronize" "desynchronize" "spawn" "wait"))
-
-((field_expression
-  table: (identifier) @module.builtin
-  field: (identifier) @function.builtin)
-  (#eq? @module.builtin "utf8")
-  (#any-of? @function.builtin
-    "char" "codepoint" "codes" "graphemes" "len" "offset" "nfcnormalize" "nfdnormalize"))
-
-((field_expression
-  table: (identifier) @module.builtin
-  field: (identifier) @constant.builtin)
-  (#eq? @module.builtin "utf8")
-  (#eq? @constant.builtin "charpattern"))
-
-((field_expression
-  table: (identifier) @module.builtin
-  field: (identifier) @function.builtin)
-  (#eq? @module.builtin "buffer")
-  (#any-of? @function.builtin
-    "create" "fromstring" "tostring" "len" "copy" "fill" "readbits" "writebits" "readi8" "readu8"
-    "readi16" "readu16" "readi32" "readu32" "readf32" "readf64" "writei8" "writeu8" "writei16"
-    "writeu16" "writei32" "writeu32" "writef32" "writef64" "readstring" "writestring"
-    "readvectorf32x2" "readvectorf32x3" "writevectorf32x2" "writevectorf32x3"))
-
-((field_expression
-  table: (identifier) @module.builtin
-  field: (identifier) @function.builtin)
-  (#eq? @module.builtin "vector")
-  (#any-of? @function.builtin
-    "create" "magnitude" "normalize" "cross" "dot" "angle" "floor" "ceil" "abs" "sign" "clamp" "max"
-    "min" "lerp"))
-
-((field_expression
-  table: (identifier) @module.builtin
-  field: (identifier) @constant.builtin)
-  (#eq? @module.builtin "vector")
-  (#any-of? @constant.builtin "zero" "one"))
-
-((field_expression
-  table: (identifier) @module.builtin
-  field: (identifier) @function.builtin)
-  (#eq? @module.builtin "class")
-  (#any-of? @function.builtin "isa" "classof"))
-
-((field_expression
-  table: (identifier) @module.builtin
-  field: (identifier) @function.builtin)
-  (#eq? @module.builtin "types")
-  (#any-of? @function.builtin
-    "singleton" "negationof" "unionof" "intersectionof" "newtable" "newfunction" "copy" "generic"
-    "optional"))
-
-((field_expression
-  table: (identifier) @module.builtin
-  field: (identifier) @constant.builtin)
-  (#eq? @module.builtin "types")
-  (#any-of? @constant.builtin "any" "unknown" "never" "boolean" "buffer" "number" "string" "thread"))
-
-((field_expression
-  table: (identifier) @module.builtin
-  field: (identifier) @function.builtin)
-  (#eq? @module.builtin "Content")
-  (#any-of? @function.builtin "fromUri" "fromAssetId" "fromObject"))
-
-((field_expression
-  table: (identifier) @module.builtin
-  field: (identifier) @constant.builtin)
-  (#eq? @module.builtin "Content")
-  (#eq? @constant.builtin "none"))
-
-((method_call_expression
-  receiver: (identifier) @variable.builtin
-  method: (identifier) @function.builtin
-  arguments: (arguments
-    (expression_list
-      .
-      (string
-        (quoted_string) @string.special))))
-  (#eq? @variable.builtin "game")
-  (#eq? @function.builtin "GetService"))
-
-((call_expression
-  function: (field_expression
-    table: (identifier) @module.builtin
-    field: (identifier) @function.builtin)
-  arguments: (arguments
-    (expression_list
-      .
-      (_)
-      .
-      (string
-        (quoted_string
-          (string_content) @string.regexp)))))
-  (#eq? @module.builtin "string")
-  (#any-of? @function.builtin "find" "match" "gmatch" "gsub"))
-
-((method_call_expression
-  method: (identifier) @function.method.call
-  arguments: (arguments
-    (expression_list
-      .
-      (string
-        (quoted_string
-          (string_content) @string.regexp)))))
-  (#any-of? @function.method.call "find" "match" "gmatch" "gsub"))
-
-((method_call_expression
-  method: (identifier) @function.method.call
-  arguments: (arguments
-    (string
-      (quoted_string
-        (string_content) @string.regexp))))
-  (#any-of? @function.method.call "find" "match" "gmatch" "gsub"))
-
-((line_comment) @keyword.directive
-  (#match? @keyword.directive "^--!(strict|nonstrict|nocheck|native|nolint( .*)?|optimize [0-2])$"))
+    "ColorSequenceKeypoint" "DateTime" "DockWidgetPluginGuiInfo" "Enum" "Faces" "FloatCurveKey"
+    "Font" "Instance" "InstanceHandle" "NumberRange" "NumberSequence" "NumberSequenceKeypoint"
+    "OverlapParams" "Path2DControlPoint" "PathWaypoint" "PhysicalProperties" "Random" "Ray"
+    "RaycastParams" "Rect" "Region3" "Region3int16" "RotationCurveKey" "SecurityCapabilities"
+    "SharedTable" "TweenInfo" "UDim" "UDim2" "User" "ValueCurveKey" "Vector2" "Vector2int16"
+    "Vector3" "Vector3int16"))
