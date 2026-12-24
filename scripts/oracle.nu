@@ -5,7 +5,7 @@ const REFERENCE: string = $ROOT | path join test oracle reference
 const SOURCES: string = $REFERENCE | path join sources
 const LIMIT: int = 200
 const IDENTIFIER: string = '\(identifier \[(?<row>\d+), (?<column>\d+)\] - \[(?<end_row>\d+), (?<end_column>\d+)\]\)'
-const FIELD: string = '^(?<tag>input|mutation|rejected|name|token name) (?<value>.*)$'
+const FIELD: string = '^(?<tag>input|mutation|rejected|name|token Name) (?<value>.*)$'
 const TREE: string = '(?s)\(source_file (?<tree>.*?)(?=\(source_file |\z)'
 
 const CONTEXT_SENSITIVE_CHECKS: list<string> = [
@@ -13,6 +13,7 @@ const CONTEXT_SENSITIVE_CHECKS: list<string> = [
     "Class properties cannot start with '__'"
     "Classes cannot define '.+' as a metamethod"
     "Cannot use '.+' as a method name"
+    "Cannot use '\\.\\.\\.' outside of a vararg function"
     "Duplicate class member '"
     "Duplicate exported identifier '"
     "Exceeded the maximum of \\d+ private"
@@ -23,6 +24,7 @@ const CONTEXT_SENSITIVE_CHECKS: list<string> = [
     'String literal contains malformed escape sequence or \\\\0'
     "Type function cannot (?:reference|assign to) outer local '"
     "Variable '.+' is constant and may not be reassigned"
+    "(?:break|continue) statement must be inside a loop"
 ]
 
 def fields [tag: string]: record -> list<string> {
@@ -39,7 +41,7 @@ def entries []: nothing -> list<record> {
             let rows: list<string> = $record | lines
             let tagged: record = $rows | parse --regex $FIELD | group-by tag
             let names: list<string> = $tagged | fields name
-            let tokens: list<string> = $tagged | fields "token name"
+            let tokens: list<string> = $tagged | fields "token Name"
 
             {
                 name: ($tagged | fields input | first)
