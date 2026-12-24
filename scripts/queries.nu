@@ -44,13 +44,17 @@ const NEOVIM_REFINEMENTS: list<string> = [
 const NEOVIM_DROPPED_TRAITS: list<string> = [declaration definition]
 
 const NEOVIM_CAPTURES: record = {
+    comment.around: comment.outer
     comment.block: comment
+    comment.inside: comment.inner
     comment.line: comment
     comment.line.documentation: comment.documentation
     constant.builtin.boolean: boolean
     constant.character.escape: string.escape
     constant.numeric.float: number.float
     constant.numeric.integer: number
+    function.around: function.outer
+    function.inside: function.inner
     keyword.control: keyword.repeat
     keyword.control.conditional: keyword.conditional
     keyword.control.repeat: keyword.repeat
@@ -61,6 +65,8 @@ const NEOVIM_CAPTURES: record = {
     local.definition.variable.parameter: local.definition.parameter
     namespace: module
     namespace.builtin: module.builtin
+    parameter.around: parameter.outer
+    parameter.inside: parameter.inner
     type.alias: type.definition
     type.class: type.definition
     type.parameter: type

@@ -156,6 +156,14 @@
       "local.definition.associated": "the associated type of a variable",
       "local.scope": "scope block",
       "local.reference": "identifier reference"
+    },
+    "textobjects": {
+      "comment.inner": "inside a comment",
+      "comment.outer": "a whole comment",
+      "function.inner": "inside a function",
+      "function.outer": "a whole function",
+      "parameter.inner": "a parameter",
+      "parameter.outer": "a parameter and its separator"
     }
   },
   "valid_predicates": {

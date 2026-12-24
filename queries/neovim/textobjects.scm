@@ -7,18 +7,18 @@
   (extern_method)
   (class_method)
   (type_function_declaration)
-] @function.around
+] @function.outer
 
 (function_body
-  body: (block) @function.inside)
+  body: (block) @function.inner)
 
 [
   (parameter)
   (variadic_parameter)
   (function_type_parameter)
-] @parameter.inside @parameter.around
+] @parameter.inner @parameter.outer
 
 [
   (line_comment)
   (block_comment)
-] @comment.inside @comment.around
+] @comment.inner @comment.outer
