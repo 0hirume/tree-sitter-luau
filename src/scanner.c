@@ -1,8 +1,8 @@
+#include "tree_sitter/alloc.h"
 #include "tree_sitter/parser.h"
 
 #include <stdbool.h>
 #include <stdint.h>
-#include <stdlib.h>
 #include <string.h>
 
 enum TokenType {
@@ -203,11 +203,11 @@ static bool scan_block_comment(Scanner *scanner, TSLexer *lexer, const bool *val
 }
 
 void *tree_sitter_luau_external_scanner_create(void) {
-    return calloc(1, sizeof(Scanner));
+    return ts_calloc(1, sizeof(Scanner));
 }
 
 void tree_sitter_luau_external_scanner_destroy(void *payload) {
-    free(payload);
+    ts_free(payload);
 }
 
 unsigned tree_sitter_luau_external_scanner_serialize(void *payload, char *buffer) {
