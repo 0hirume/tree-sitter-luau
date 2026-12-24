@@ -6,6 +6,8 @@
   (while_statement)
   (if_local_clause)
   (if_local_expression_clause)
+  (global_function_declaration)
+  (extern_method)
 ] @local.scope
 
 (binding_list

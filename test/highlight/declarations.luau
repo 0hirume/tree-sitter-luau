@@ -230,3 +230,9 @@ declare extern type Frame with
   function resize(self, size: number): ()
   --[[                  ^^^^ variable.parameter.declaration ]]
 end
+
+declare function configure(workspace: number): ()
+--[[                       ^^^^^^^^^ variable.parameter.declaration ]]
+
+local root = workspace
+--[[         ^^^^^^^^^ variable.builtin ]]
