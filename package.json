@@ -1,6 +1,6 @@
 {
   "name": "tree-sitter-luau",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Tree-sitter grammar for Luau with Roblox syntax highlighting and queries for Neovim, Helix, and Mitos.",
   "keywords": [
     "incremental",
