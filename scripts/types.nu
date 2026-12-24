@@ -1,10 +1,9 @@
 use std/assert
 
-const CHECKOUT = ".upstream/creator-docs"
-const BRANCH = "automation/update-types"
-const TITLE = "chore: update Roblox types"
-
-const FILES = [spec/roblox-types.json queries]
+const CHECKOUT: string = ".upstream/creator-docs"
+const BRANCH: string = "automation/update-types"
+const TITLE: string = "chore: update Roblox types"
+const FILES: list<string> = [spec/roblox-types.json queries]
 
 def main []: nothing -> nothing {
     git clone --filter=blob:none --single-branch --sparse https://github.com/Roblox/creator-docs.git $CHECKOUT

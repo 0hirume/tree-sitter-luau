@@ -305,9 +305,18 @@ def "main update" [
     | sort
   )
 
+    let snapshot_path: path = $ROOT | path join spec roblox-types.json
+    let current: record = open $snapshot_path
+
+    if $types == $current.types and $value_types == $current.value_types {
+        print "Roblox types are unchanged"
+
+        return
+    }
+
     let snapshot: record = {
         source: {
-            repository: $"https://github.com/Roblox/creator-docs"
+            repository: "https://github.com/Roblox/creator-docs"
             revision: (
                 git-value $checkout log "-1" "--format=%H" "--" $CLASSES $DATATYPES
             )
@@ -320,13 +329,9 @@ def "main update" [
         value_types: $value_types
     }
 
-    let directory: path = $ROOT | path join spec
-
-    mkdir $directory
-
     let json: string = $snapshot | to json --indent 2
 
-    $"($json)\n" | save --force ($directory | path join roblox-types.json)
+    $"($json)\n" | save --force $snapshot_path
 
     sync
     print $"Imported ($types | length) Roblox types from ($checkout)"
