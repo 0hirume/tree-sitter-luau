@@ -487,6 +487,17 @@ local invalid = "\u{G}"
 
 
 ================================
+Out-of-range Unicode escape
+:error
+================================
+
+local invalid = "\u{110000}"
+
+---
+
+
+
+================================
 Unterminated long string
 :error
 ================================
@@ -551,6 +562,29 @@ local escaped = "\000\2550"
           (escape_sequence
             (decimal_escape))
           (string_content))))))
+
+==================
+Unicode escape boundary
+==================
+
+local escaped = "\u{10FFFF}\u{0000000000000041}"
+
+---
+
+(source_file
+  (local_declaration
+    (binding_list
+      (binding
+        (identifier)))
+    (expression_list
+      (string
+        (quoted_string
+          (escape_sequence
+            (unicode_escape
+              (escape_codepoint)))
+          (escape_sequence
+            (unicode_escape
+              (escape_codepoint))))))))
 
 ==================
 Table semicolon separators

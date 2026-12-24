@@ -605,7 +605,10 @@ module.exports = grammar({
       seq(
         token.immediate("\\u"),
         token.immediate("{"),
-        alias(token.immediate(/[0-9a-fA-F]+/), $.escape_codepoint),
+        alias(
+          token.immediate(/0{0,10}10[0-9a-fA-F]{4}|0{0,11}[0-9a-fA-F]{1,5}/),
+          $.escape_codepoint,
+        ),
         token.immediate("}"),
       ),
 
