@@ -15,6 +15,7 @@
   (class_method)
   (table_constructor)
   (table_type)
+  (literal_table)
   (arguments)
   (parameter_list)
   (line_comment)
